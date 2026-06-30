@@ -1,0 +1,235 @@
+@model Banco_Alimentos.ViewModels.EditarSalidaVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = $"Editar Salida #{Model.Id_Salida}";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var alimentosInventario = ViewBag.AlimentosInventario as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'success-green': '#10B981',
+                    'success-green-dark': '#059669',
+                    'danger-red': '#DC2626',
+                    'dark-gray-text': '#374151',
+                    'subtle-gray': '#F3F4F6',
+                    'light-gray-text': '#6B7280',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
+    <div class="flex justify-center mt-5">
+        <div class="w-full bg-white shadow-2xl rounded-xl p-6 sm:p-8 border border-gray-100">
+
+            <div class="flex items-center justify-between border-b-4 border-accent-yellow pb-3 mb-6">
+                <h2 class="text-3xl font-extrabold text-primary-red flex items-center">
+                    <i class="fas fa-edit mr-3"></i>
+                    Editar Salida
+                    <span class="ml-2 bg-accent-yellow text-dark-gray-text text-xl px-3 py-1 rounded-full">#@Model.Id_Salida</span>
+                </h2>
+                <a asp-action="DetalleSalida" asp-route-idSalida="@Model.Id_Salida"
+                   class="text-sm text-light-gray-text hover:text-primary-red flex items-center transition">
+                    <i class="fas fa-eye mr-1"></i> Ver detalle
+                </a>
+            </div>
+
+            @if (TempData["MensajeError"] != null || ViewData["MensajeError"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border-l-4 border-red-500" role="alert">
+                    <i class="fas fa-circle-xmark mr-2"></i>
+                    <span class="font-medium">Error:</span> @(TempData["MensajeError"] ?? ViewData["MensajeError"])
+                </div>
+            }
+
+            <form asp-action="EditarSalida" method="post" id="editarSalidaForm" class="space-y-8">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id_Salida" />
+                <div asp-validation-summary="ModelOnly" class="text-danger p-2 border border-red-300 bg-red-50 rounded hidden"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-subtle-gray rounded-xl border border-gray-200">
+                    <div>
+                        <p class="text-xs font-semibold text-light-gray-text uppercase tracking-wider mb-1">Fecha de la Salida</p>
+                        <p class="text-lg font-bold text-primary-red flex items-center">
+                            <i class="far fa-calendar-alt mr-2 text-accent-yellow"></i>
+                            @Model.FechaSalida.ToString("dd MMMM yyyy")
+                        </p>
+                    </div>
+                    <div>
+                        <label asp-for="ObservacionSalida" class="block text-xs font-semibold text-light-gray-text uppercase tracking-wider mb-1">Observaciones</label>
+                        <textarea asp-for="ObservacionSalida"
+                                  class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow transition text-sm"
+                                  rows="2"
+                                  placeholder="Observaciones adicionales"></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                        <h5 class="text-dark-gray-text font-bold text-lg flex items-center">
+                            <i class="fas fa-boxes-packing mr-2 text-primary-red"></i>
+                            Alimentos del Kit
+                        </h5>
+                        <span class="text-xs text-light-gray-text italic">Puede cambiar el peso o eliminar items existentes. Nuevos items se seleccionan del inventario.</span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                        <table class="min-w-full divide-y divide-gray-200" id="itemsTable">
+                            <thead class="bg-primary-red">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider w-2/5">Alimento</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider w-1/5">Categoría</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider w-1/4">Peso/Familia (kg)</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider w-16">Quitar</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100" id="itemsTableBody">
+                                @for (int i = 0; i < Model.Items.Count; i++)
+                                {
+                                    var item = Model.Items[i];
+                                    <tr id="row-existing-@i" class="hover:bg-gray-50 transition">
+                                        <input type="hidden" name="Items[@i].Id_Alimento" value="@item.Id_Alimento" />
+                                        <td class="px-4 py-3 text-sm font-semibold text-dark-gray-text">
+                                            @item.NombreAlimento
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-light-gray-text">
+                                            @item.NombreCategoria
+                                        </td>
+                                        <td class="px-4 py-2">
+                                            <input type="number" step="0.01" name="Items[@i].Peso"
+                                                   value="@item.Peso.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                                                   class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-accent-yellow text-sm"
+                                                   min="0.01" required />
+                                        </td>
+                                        <td class="px-4 py-2 text-center">
+                                            <button type="button" onclick="removeExistingItem('row-existing-@i')"
+                                                    class="text-danger-red hover:text-primary-red-dark transition text-xl" title="Eliminar">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" id="addItemButton"
+                                class="bg-success-green hover:bg-success-green-dark text-white font-bold py-2 px-4 rounded-lg shadow transition flex items-center text-sm @(!alimentosInventario.Any() ? "opacity-50 cursor-not-allowed" : "")">
+                            <i class="fas fa-plus mr-2"></i> Agregar Alimento del Inventario
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4 border-t border-gray-200">
+                    <a asp-action="ReporteSalidas"
+                       class="text-light-gray-text hover:text-dark-gray-text font-semibold py-2 px-4 transition flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Cancelar y Volver
+                    </a>
+                    <button type="submit"
+                            class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-3 px-6 rounded-lg shadow-xl transition transform hover:scale-[1.02] flex items-center">
+                        <i class="fas fa-save mr-2"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        var newItemIndex = @Model.Items.Count;
+        var existingCount = @Model.Items.Count;
+
+        var alimentosData = @Html.Raw(JsonSerializer.Serialize(alimentosInventario.Select(a => new {
+            value = a.Value,
+            text = a.Text,
+            group = a.Group?.Name ?? "Sin Categoría"
+        })));
+
+        function getAlimentoOptions() {
+            var groups = {};
+            alimentosData.forEach(function(a) {
+                if (!groups[a.group]) groups[a.group] = [];
+                groups[a.group].push(a);
+            });
+
+            var opts = '<option value="">-- Seleccione Alimento --</option>';
+            Object.keys(groups).sort().forEach(function(group) {
+                opts += `<optgroup label="${group}">`;
+                groups[group].forEach(function(a) {
+                    opts += `<option value="${a.value}">${a.text}</option>`;
+                });
+                opts += '</optgroup>';
+            });
+            return opts;
+        }
+
+        function getNewRowHtml(index) {
+            return `
+                <tr id="row-new-${index}" class="hover:bg-gray-50 transition bg-green-50">
+                    <td class="px-4 py-2" colspan="2">
+                        <select name="Items[${index}].Id_Alimento"
+                                class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-accent-yellow text-sm"
+                                required>
+                            ${getAlimentoOptions()}
+                        </select>
+                        <span class="text-xs text-success-green font-semibold ml-1"><i class="fas fa-circle-plus"></i> Nuevo item del inventario</span>
+                    </td>
+                    <td class="px-4 py-2">
+                        <input type="number" step="0.01" name="Items[${index}].Peso"
+                               class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-accent-yellow text-sm"
+                               placeholder="0.00" min="0.01" required />
+                    </td>
+                    <td class="px-4 py-2 text-center">
+                        <button type="button" onclick="removeNewItem('row-new-${index}')"
+                                class="text-danger-red hover:text-primary-red-dark transition text-xl" title="Eliminar">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        }
+
+        document.getElementById('addItemButton').addEventListener('click', function() {
+            if (alimentosData.length === 0) {
+                alert('No hay alimentos disponibles en el inventario.');
+                return;
+            }
+            document.getElementById('itemsTableBody').insertAdjacentHTML('beforeend', getNewRowHtml(newItemIndex));
+            newItemIndex++;
+        });
+
+        function removeExistingItem(rowId) {
+            var tbody = document.getElementById('itemsTableBody');
+            if (tbody.querySelectorAll('tr').length <= 1) {
+                alert('Debe mantener al menos un alimento en la salida.');
+                return;
+            }
+            var row = document.getElementById(rowId);
+            if (row) row.remove();
+        }
+
+        function removeNewItem(rowId) {
+            var row = document.getElementById(rowId);
+            if (row) row.remove();
+        }
+
+        window.removeExistingItem = removeExistingItem;
+        window.removeNewItem = removeNewItem;
+    </script>
+}

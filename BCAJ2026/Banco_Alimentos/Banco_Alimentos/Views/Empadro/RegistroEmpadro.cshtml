@@ -1,0 +1,182 @@
+﻿@model Banco_Alimentos.Models.Empadronados
+
+@{
+    ViewData["Title"] = "Nuevo Empadronado";
+    Layout = "_Layout";
+}
+
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+
+<style>
+    :root {
+        --color-primary: #D32F2F;
+        --color-secondary: #FFC107;
+        --color-bg: #F8F9FA;
+        --color-text: #343a40; 
+    }
+
+    body {
+        background-color: var(--color-bg);
+    }
+    .card-registro {
+        border: none; 
+        border-radius: 15px; 
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15); 
+        padding: 30px;
+        background-color: white;
+    }
+
+    .titulo-principal {
+        color: var(--color-primary);
+        font-weight: 800;
+        font-size: 2.0rem; 
+        border-bottom: 4px solid var(--color-secondary);
+        border-radius: 2px;
+
+        padding-bottom: 15px;
+        margin-bottom: 40px; 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex; 
+        align-items: center;
+    }
+
+        .titulo-principal .fa-user-plus {
+            font-size: 1.8rem;
+            margin-right: 12px;
+            color: var(--color-primary);
+        }
+
+    @@media (max-width: 576px) {
+        .card-registro {
+            padding: 20px;
+        }
+
+        .titulo-principal {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+    }
+    .form-control-minimal {
+        border-radius: 10px;
+        padding: 12px 18px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-minimal:focus {
+            border-color: var(--color-primary); 
+            box-shadow: 0 0 0 0.2rem rgba(211, 47, 47, 0.25); 
+        }
+    .form-label {
+        font-weight: 700 !important;
+        color: var(--color-text);
+        margin-bottom: 8px;
+    }
+    .btn-custom-registro {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+        color: white;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 14px 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 15px rgba(211, 47, 47, 0.4); 
+    }
+
+        .btn-custom-registro:hover {
+            background-color: #B71C1C;
+            border-color: #B71C1C;
+            color: white;
+            box-shadow: 0 4px 8px rgba(211, 47, 47, 0.5);
+            transform: translateY(-2px);
+        }
+
+    .text-danger-custom {
+        color: var(--color-primary) !important;
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+
+    .link-volver {
+        color: var(--color-secondary);
+        transition: color 0.3s ease;
+        padding: 10px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+        .link-volver:hover {
+            color: #e0a800;
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+</style>
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card card-registro">
+
+                <h2 class="titulo-principal">
+                    <i class="fas fa-user-plus"></i> REGISTRAR&nbsp;NUEVO&nbsp;BENEFICIARIO
+                </h2>
+
+                <form asp-action="RegistroEmpadro">
+                    <div asp-validation-summary="ModelOnly" class="text-danger-custom mb-4"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="DNI_Empadro" class="form-label">DNI</label>
+                        <input asp-for="DNI_Empadro" class="form-control form-control-minimal" placeholder="Número de Identificación" />
+                        <span asp-validation-for="DNI_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="nombre_Empadro" class="form-label">Nombre(s)</label>
+                        <input asp-for="nombre_Empadro" class="form-control form-control-minimal" placeholder="Ej: Juan Antonio" />
+                        <span asp-validation-for="nombre_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="apellido_Empadro" class="form-label">Apellido(s)</label>
+                        <input asp-for="apellido_Empadro" class="form-control form-control-minimal" placeholder="Ej: Pérez García" />
+                        <span asp-validation-for="apellido_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="fechaNaci_Empadro" class="form-label">Fecha de Nacimiento</label>
+
+                        <input asp-for="fechaNaci_Empadro"
+                               type="date"
+                               class="form-control form-control-minimal"
+                               data-val="false" />
+
+                        <span asp-validation-for="fechaNaci_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-5">
+                        <label asp-for="cantiperso_Empadro" class="form-label">Número de personas que viven</label>
+                        <input asp-for="cantiperso_Empadro" type="number" min="1" class="form-control form-control-minimal" placeholder="Mínimo 1" />
+                        <span asp-validation-for="cantiperso_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-lg btn-custom-registro">
+                            <i class="fas fa-save me-2"></i> REGISTRAR EMPADRONADO
+                        </button>
+                    </div>
+                </form>
+
+              
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

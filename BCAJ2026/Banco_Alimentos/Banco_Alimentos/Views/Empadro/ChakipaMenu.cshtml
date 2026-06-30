@@ -1,0 +1,93 @@
+﻿@{
+    
+    ViewData["Title"] = "Menú Chakipa";
+}
+
+<style>
+    .menu-card {
+        border-radius: 1rem;
+        transition: transform 0.3s, box-shadow 0.3s;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background-color: white; 
+        border: 2px solid #FFC107;
+
+    .menu-card:hover {
+        transform: translateY(-5px); 
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        border-color: #D32F2F; 
+    }
+
+    .card-title-custom {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #D32F2F;
+    }
+
+    .card-icon {
+        font-size: 3rem;
+        color: #FFC107; 
+        margin-bottom: 0.5rem;
+    }
+
+    .titulo-menu {
+        color: #D32F2F; 
+        font-weight: 900;
+        border-bottom: 4px solid #FFC107;
+        padding-bottom: 10px;
+        margin-bottom: 40px;
+    }
+</style>
+
+<div class="container py-5">
+    <h1 class="text-center titulo-menu display-4">
+        GESTIÓN CHAKIPA
+    </h1>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <a asp-controller="Empadro" asp-action="RegistroEmpadro" class="text-decoration-none">
+                <div class="menu-card shadow-sm">
+                    <div>
+                        <i class="bi bi-person-plus-fill card-icon"></i>
+                        <h5 class="card-title-custom">Registrar Empadronado</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <a asp-controller="Empadro" asp-action="ListEmpadro" class="text-decoration-none">
+                <div class="menu-card shadow-sm">
+                    <div>
+                        <i class="bi bi-list-columns-reverse card-icon"></i>
+                        <h5 class="card-title-custom">Listar Empadronados</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <a href="#" class="text-decoration-none" onclick="alert('Funcionalidad de Realizar Entrega aún no implementada.'); return false;">
+                <div class="menu-card shadow-sm">
+                    <div>
+                        <i class="bi bi-basket-fill card-icon"></i>
+                        <h5 class="card-title-custom">Realizar Entrega Chakipa</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <a href="#" class="text-decoration-none" onclick="alert('Historial de Entregas aún no implementado.'); return false;">
+                <div class="menu-card shadow-sm">
+                    <div>
+                        <i class="bi bi-journal-check card-icon"></i>
+                        <h5 class="card-title-custom">Entregas</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>

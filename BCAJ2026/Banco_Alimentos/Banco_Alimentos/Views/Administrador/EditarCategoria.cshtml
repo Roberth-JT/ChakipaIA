@@ -1,0 +1,70 @@
+﻿@model Banco_Alimentos.Models.Categorias
+
+@{
+    ViewData["Title"] = "Editar Categoría";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "_Layout";
+}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#B91C1C', 
+                    'accent-yellow': '#FBBF24', 
+                    'subtle-gray': '#F9FAFB',
+                }
+            }
+        }
+    }
+</script>
+
+<div class="container mx-auto p-4 md:p-8 max-w-xl">
+    <div class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border-t-4 border-primary-red">
+        <h1 class="text-2xl font-extrabold text-primary-red mb-6 border-b pb-2 flex items-center">
+            <i class="fas fa-edit mr-2"></i> Editar Categoría Existente
+        </h1>
+        @if (TempData["MensajeExito"] != null)
+        {
+            <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-3 mb-4 rounded-lg" role="alert">
+                <p class="font-medium">Éxito</p>
+                <p class="text-sm">@TempData["MensajeExito"]</p>
+            </div>
+        }
+        @if (TempData["MensajeError"] != null)
+        {
+            <div class="bg-red-50 border-l-4 border-primary-red text-primary-red p-3 mb-4 rounded-lg" role="alert">
+                <p class="font-medium">Error</p>
+                <p class="text-sm">@TempData["MensajeError"]</p>
+            </div>
+        }
+
+        <form asp-action="EditarCategoria" method="post">
+            <input type="hidden" asp-for="ID_Categoria" />
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Nombre_Categoria" class="block text-sm font-medium text-gray-700 mb-1">Nombre de la Categoría</label>
+                    <input asp-for="Nombre_Categoria" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-red focus:border-primary-red"
+                           placeholder="Ej: Frutas, Lácteos, Cereales..." />
+                    <span asp-validation-for="Nombre_Categoria" class="text-xs text-primary-red mt-1 block"></span>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 mt-8 pt-4 border-t border-gray-200">
+                <button type="submit" class="py-3 px-6 bg-accent-yellow text-gray-900 font-bold rounded-lg shadow-lg hover:bg-yellow-500 transition duration-150 ease-in-out">
+                    <i class="fas fa-sync-alt mr-2"></i> Actualizar Categoría
+                </button>
+                <a asp-action="VerCategorias" class="py-3 px-6 text-center bg-gray-100 border border-primary-red/50 text-gray-800 font-semibold rounded-lg shadow-md hover:bg-gray-200 transition duration-150 ease-in-out">
+                    <i class="fas fa-arrow-left mr-2"></i> Volver a la Lista
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

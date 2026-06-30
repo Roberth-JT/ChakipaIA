@@ -1,0 +1,135 @@
+﻿@model IEnumerable<Banco_Alimentos.ViewModels.ReporteEntregasVM>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Reporte de Entregas por Día";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'subtle-gray': '#F3F4F6',
+                    'dark-gray-text': '#374151',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+
+    <header class="mb-10">
+        <h1 class="text-3xl font-extrabold text-dark-gray-text border-b-4 border-accent-yellow pb-2 flex items-center">
+            <i class="fas fa-chart-line w-7 h-7 mr-3 text-primary-red"></i>
+            Reporte de Entregas por Día
+        </h1>
+        <p class="text-gray-500 mt-2 text-lg">Histórico de beneficiarios atendidos, agrupados por fecha de entrega.</p>
+    </header>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="bg-white border-l-4 border-accent-yellow text-gray-700 p-6 rounded-xl shadow-lg" role="alert">
+            <p class="font-bold text-primary-red mb-2 text-lg">¡Atención! Sin Datos de Entrega</p>
+            <p class="text-base">No se encontraron entregas registradas en el sistema.</p>
+        </div>
+    }
+    else
+    {
+        var entregasAgrupadas = Model.GroupBy(item => item.FechaEntrega)
+        .OrderByDescending(g => g.Key);
+
+        <div class="space-y-12">
+            @foreach (var grupo in entregasAgrupadas)
+            {
+                var fecha = grupo.Key;
+                var fechaFormateada = fecha.ToString("dd MMMM yyyy");
+                var fechaUrl = fecha.ToString("yyyy-MM-dd");
+                var totalJefesFamilia = grupo.Count();
+                var totalFamiliares = grupo.Sum(item => item.CantidadPersonas);
+
+                <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100 transform hover:shadow-primary-red/20 transition duration-300">
+
+                    <div class="p-6 bg-primary-red text-white flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-6 w-full lg:w-auto">
+
+                            <h2 class="text-xl font-bold mb-2 sm:mb-0 whitespace-nowrap flex items-center">
+                                <i class="far fa-calendar-alt mr-2 text-accent-yellow text-2xl"></i> Entregas del Día: @fechaFormateada
+                            </h2>
+
+                            <div class="flex flex-wrap gap-3 text-sm font-semibold">
+                                <span class="px-3 py-1 bg-accent-yellow text-dark-gray-text rounded-full text-base font-extrabold shadow-inner flex items-center">
+                                    <i class="fas fa-user-friends mr-2 text-dark-gray-text"></i>
+                                    @totalJefesFamilia Jefes
+                                </span>
+                                <span class="px-3 py-1 bg-white text-primary-red rounded-full text-base font-extrabold shadow-inner flex items-center ring-1 ring-primary-red">
+                                    <i class="fas fa-users-line mr-2 text-primary-red"></i>
+                                    @totalFamiliares Familiares
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 mt-4 sm:mt-0 lg:ml-auto">
+
+                            @* 🛑 SOLUCIÓN: Eliminado target="_blank" para abrir en la misma pestaña *@
+                            <a href="@Url.Action("PedirResolucionPDF", "Empadro", new { fecha = fechaUrl })"
+                               class="bg-white hover:bg-gray-100 text-primary-red font-medium py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center text-sm ring-2 ring-primary-red whitespace-nowrap">
+                                <i class="fas fa-file-pdf mr-2"></i>
+                                PDF
+                            </a>
+
+                            <a href="@Url.Action("GenerarExcelKitsChakipa", "Empadro", new { fecha = fechaUrl })"
+                               class="bg-white hover:bg-gray-100 text-primary-red font-medium py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center text-sm ring-2 ring-primary-red whitespace-nowrap"
+                               target="_blank">
+                                <i class="fas fa-file-excel mr-2"></i>
+                                Excel
+                            </a>
+
+                            <a asp-controller="Administrador"
+                               asp-action="RegistrarSalidaCompleta"
+                               asp-route-fechaConsolidacion="@fechaUrl"
+                               class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-2 px-4 rounded-lg shadow-xl transition duration-150 ease-in-out flex items-center text-sm transform hover:scale-[1.03] whitespace-nowrap">
+                                <i class="fas fa-box-check mr-2"></i>
+                                Salida
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-6">
+                        <div class="overflow-x-auto rounded-xl border border-gray-200">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-subtle-gray">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Apellidos</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Nombres</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">DNI</th>
+                                        <th class="px-6 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Flia.</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider hidden sm:table-cell">Fec. Nacimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-100">
+                                    @foreach (var item in grupo.OrderBy(i => i.Apellido))
+                                    {
+                                        <tr class="hover:bg-yellow-50 transition duration-100">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-dark-gray-text">@item.Apellido</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">@item.Nombre</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-primary-red font-semibold">@item.DNI</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-extrabold text-primary-red">@item.CantidadPersonas</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Banco de Alimentos</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sb-bg:        #1c0505;
+            --sb-hover-bg:  rgba(255, 193, 7, 0.09);
+            --sb-accent:    #FFC107;
+            --sb-text:      #ddd0d0;
+            --sb-label:     #FFC107;
+            --sb-width:     252px;
+            --red:          #C62828;
+            --red-dark:     #8e1a1a;
+            --yellow:       #FFC107;
+            --nav-h:        52px;
+            --page-bg:      #f4f3f1;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--page-bg); margin: 0; }
+
+        /* ─── NAVBAR ─── */
+        .bb-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--nav-h);
+            background: #fff;
+            border-bottom: 3px solid var(--red);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 1040;
+        }
+
+        .bb-brand {
+            display: flex; align-items: center; height: 100%;
+            background: var(--red);
+            padding: 0 20px;
+            min-width: var(--sb-width);
+            text-decoration: none; gap: 10px;
+            flex-shrink: 0;
+        }
+        .bb-brand .dot {
+            width: 9px; height: 9px;
+            background: var(--yellow); border-radius: 50%; flex-shrink: 0;
+        }
+        .bb-brand span {
+            font-weight: 800; font-size: 0.85rem;
+            color: #fff; letter-spacing: 0.06em; text-transform: uppercase;
+        }
+
+        .bb-nav-right { display: flex; align-items: center; padding-right: 20px; gap: 10px; }
+
+        .bb-logout {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 14px;
+            border: 1.5px solid var(--red); border-radius: 4px;
+            color: var(--red); font-size: 0.8rem; font-weight: 600;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .bb-logout:hover { background: var(--red); color: #fff; }
+
+        .bb-toggle {
+            display: none; background: none; border: none;
+            color: var(--red); font-size: 1.4rem; padding: 0 14px; cursor: pointer;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .bb-sidebar {
+            position: fixed; top: var(--nav-h); left: 0;
+            width: var(--sb-width);
+            height: calc(100vh - var(--nav-h));
+            background: var(--sb-bg);
+            overflow-y: auto; overflow-x: hidden;
+            z-index: 1030; transition: transform 0.28s ease;
+        }
+        .bb-sidebar::-webkit-scrollbar { width: 3px; }
+        .bb-sidebar::-webkit-scrollbar-thumb { background: rgba(255,193,7,0.2); }
+
+        .bb-section { padding: 18px 0 4px; }
+
+        .bb-label {
+            display: flex; align-items: center; gap: 6px;
+            padding: 0 16px 7px;
+            font-size: 0.62rem; font-weight: 700;
+            letter-spacing: 0.13em; text-transform: uppercase;
+            color: var(--sb-label);
+            border-bottom: 1px solid rgba(255,193,7,0.15);
+            margin-bottom: 2px;
+        }
+
+        .bb-link {
+            display: flex; align-items: center; gap: 9px;
+            padding: 9px 16px;
+            color: var(--sb-text); font-size: 0.82rem; font-weight: 500;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.14s;
+        }
+        .bb-link i {
+            font-size: 0.85rem; width: 16px; text-align: center;
+            color: rgba(255,193,7,0.5); flex-shrink: 0; transition: color 0.14s;
+        }
+        .bb-link:hover {
+            background: var(--sb-hover-bg);
+            border-left-color: var(--yellow);
+            color: #fff;
+        }
+        .bb-link:hover i { color: var(--yellow); }
+
+        /* ─── WRAPPER ─── */
+        .bb-wrapper {
+            margin-left: var(--sb-width);
+            margin-top: var(--nav-h);
+            min-height: calc(100vh - var(--nav-h));
+            display: flex; flex-direction: column;
+        }
+        .bb-content { flex: 1; padding: 26px 30px; }
+        .bb-footer {
+            background: #fff; border-top: 1px solid #e0dcdc;
+            padding: 12px 30px; text-align: center;
+            font-size: 0.72rem; color: #aaa;
+        }
+
+        /* ─── OVERLAY ─── */
+        .bb-overlay {
+            display: none; position: fixed; inset: 0;
+            top: var(--nav-h); background: rgba(0,0,0,0.5); z-index: 1020;
+        }
+        .bb-overlay.on { display: block; }
+
+        @@media (max-width: 767.98px) {
+            .bb-toggle { display: block; }
+            .bb-brand { min-width: auto; }
+            .bb-sidebar { transform: translateX(-100%); }
+            .bb-sidebar.open { transform: translateX(0); }
+            .bb-wrapper { margin-left: 0; }
+            .bb-content { padding: 16px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="bb-nav">
+        <div class="d-flex align-items-center h-100">
+            <a class="bb-brand" asp-controller="Empadro" asp-action="MenuEmpa">
+                <span class="dot"></span>
+                <span>Programa Chakipa</span>
+            </a>
+            <button class="bb-toggle" id="sbToggle" type="button">
+                <i class="bi bi-list"></i>
+            </button>
+        </div>
+        <div class="bb-nav-right">
+            <a class="bb-logout" asp-controller="Acceso" asp-action="CerrarSesion">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="d-none d-sm-inline">Cerrar Sesión</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="bb-overlay" id="sbOverlay"></div>
+
+    <nav class="bb-sidebar" id="bbSidebar">
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-boxes"></i> Inventario</span>
+            <a class="bb-link" href="@Url.Action("IngresarAlimento", "Administrador")">
+                <i class="bi bi-cart-plus"></i> Ingresar Alimento
+            </a>
+            <a class="bb-link" href="@Url.Action("VerInventario", "Administrador")">
+                <i class="bi bi-boxes"></i> Ver Inventario
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-people-fill"></i> Beneficiarios</span>
+            <a class="bb-link" href="@Url.Action("RegistroEmpadro", "Empadro")">
+                <i class="bi bi-person-plus"></i> Registrar Empadronado
+            </a>
+            <a class="bb-link" href="@Url.Action("ListEmpadro", "Empadro")">
+                <i class="bi bi-people"></i> Ver Empadronados
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-bag-check-fill"></i> Entregas</span>
+            <a class="bb-link" href="@Url.Action("ControlEntrega", "Empadro")">
+                <i class="bi bi-box-arrow-in-right"></i> Registrar Entregas
+            </a>
+            <a class="bb-link" href="@Url.Action("MenuRecibido", "Empadro")">
+                <i class="bi bi-calendar-check"></i> Ver Entregas
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-box-seam-fill"></i> Salidas de Kits</span>
+            <a class="bb-link" href="@Url.Action("RegistrarSalidaCompleta", "Administrador")">
+                <i class="bi bi-box-seam"></i> Registrar Salida
+            </a>
+            <a class="bb-link" href="@Url.Action("ReporteSalidas", "Administrador")">
+                <i class="bi bi-clipboard-data"></i> Ver Salidas
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-cpu-fill"></i> Inteligencia</span>
+            <a class="bb-link" href="@Url.Action("Index", "Inteligencia")">
+                <i class="bi bi-lightning-charge"></i> Chakipa IA
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-tags-fill"></i> Categorías</span>
+            <a class="bb-link" href="@Url.Action("RegistrarCategoria", "Administrador")">
+                <i class="bi bi-tag"></i> Registrar Categoría
+            </a>
+            <a class="bb-link" href="@Url.Action("VerCategorias", "Administrador")">
+                <i class="bi bi-tags"></i> Ver Categorías
+            </a>
+        </div>
+
+        <div class="bb-section">
+            <span class="bb-label"><i class="bi bi-shield-lock-fill"></i> Seguridad</span>
+            <a class="bb-link" href="@Url.Action("VerLogs", "Administrador")">
+                <i class="bi bi-clock-history"></i> Ver Logs
+            </a>
+        </div>
+
+    </nav>
+
+    <div class="bb-wrapper">
+        <main class="bb-content">
+            @RenderBody()
+        </main>
+        <footer class="bb-footer">
+            &copy; 2026 &mdash; Banco de Alimentos &middot; Programa Chakipa
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const sbToggle  = document.getElementById('sbToggle');
+        const bbSidebar = document.getElementById('bbSidebar');
+        const sbOverlay = document.getElementById('sbOverlay');
+        sbToggle?.addEventListener('click', () => {
+            bbSidebar.classList.toggle('open');
+            sbOverlay.classList.toggle('on');
+        });
+        sbOverlay?.addEventListener('click', () => {
+            bbSidebar.classList.remove('open');
+            sbOverlay.classList.remove('on');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

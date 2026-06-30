@@ -1,0 +1,85 @@
+﻿@model IEnumerable<Banco_Alimentos.ViewModels.ListadoSalidasVM>
+
+@{
+    ViewData["Title"] = "Listado de Salidas Completas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "_Layout";
+}
+
+<style>
+    .table-custom {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 20px;
+    }
+    .table-custom th {
+        background-color: #f8f8f8; 
+        color: #333;
+        border-bottom: 2px solid #FFC107;
+        text-align: left;
+        padding: 10px;
+    }
+    .table-custom td {
+        border-bottom: 1px solid #eee;
+        padding: 8px 10px;
+        color: #555;
+    }
+    .table-custom tr:hover {
+        background-color: #fff9e6; 
+    }
+    .header-title {
+        color: #DC3545; 
+    }
+</style>
+
+<div class="container mt-4">
+    <h2 class="header-title">📜 @ViewData["Title"]</h2>
+    <p>
+        <a asp-action="RegistrarSalidaCompleta" class="btn btn-submit" style="background-color: #FFC107;">
+            ➕ Registrar Nueva Salida
+        </a>
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning mt-3" role="alert">
+            No se encontraron registros de salidas de alimentos.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Salida ID</th>
+                        <th>Fecha y Hora</th>
+                        <th>Registrado por</th>
+                        <th>Alimento</th>
+                        <th>Categoría</th>
+                        <th>Peso (Kg)</th>
+                        <th>Entrega ID</th>
+                        <th>Beneficiario</th>
+                        <th>Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id_Salida</td>
+                            <td>@item.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.NombreUsuario</td>
+                            <td>@item.NombreAlimento</td>
+                            <td>@item.NombreCategoria</td>
+                            <td>@item.Peso.ToString("N2")</td>
+                            <td>@item.Id_Entre</td>
+                            <td>@item.NombreEmpadronado</td>
+                            <td>@item.ObservacionSalida</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

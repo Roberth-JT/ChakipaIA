@@ -1,0 +1,98 @@
+﻿@model Banco_Alimentos.Models.Categorias
+
+@{
+    ViewData["Title"] = "Registrar Categoría";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C', 
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300', 
+                    'page-bg': '#F8F9FA', 
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+    .form-card {
+        background-color: #FFFFFF;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E5E7EB;
+    }
+    .input-clean {
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+        .input-clean:focus {
+            border-color: #D32F2F;
+            box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.2);
+            outline: none;
+        }
+</style>
+
+
+<div class="container mx-auto p-4 md:p-8 bg-page-bg min-h-screen font-sans max-w-3xl">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-8 border-b-2 border-primary-red pb-3 flex items-center">
+        <i class="fas fa-list-alt mr-3 text-primary-red text-4xl"></i> Registrar Nueva Categoría o Proveedor 
+    </h1>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg relative mb-6 shadow-md" role="alert">
+            <i class="fa-solid fa-check-circle mr-2"></i> <span class="font-bold">Éxito:</span> @TempData["MensajeExito"]
+        </div>
+    }
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="bg-red-100 border-l-4 border-primary-red text-primary-red px-4 py-3 rounded-lg relative mb-6 shadow-md" role="alert">
+            <i class="fa-solid fa-circle-xmark mr-2"></i> <span class="font-bold">Error:</span> @TempData["MensajeError"]
+        </div>
+    }
+
+    <div class="form-card">
+
+        <h2 class="text-xl font-semibold text-gray-700 mb-6 flex items-center border-b border-gray-200 pb-3">
+            <i class="fas fa-plus-circle mr-3 text-primary-red"></i> Detalles de la Categoría o Proveedor
+        </h2>
+
+        <form asp-action="RegistrarCategoria" method="post">
+
+            <div class="space-y-6">
+
+                <div>
+                    <label asp-for="Nombre_Categoria" class="block text-lg font-medium text-gray-700 mb-2">Nombre de la Categoría</label>
+                    <input asp-for="Nombre_Categoria"
+                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm input-clean text-lg"
+                           placeholder="Ej: Frutas, Lácteos, Cereales..." />
+                    <span asp-validation-for="Nombre_Categoria" class="text-primary-red text-sm mt-1 block"></span>
+                </div>
+
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gray-200 flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-3">
+
+                <button type="submit" class="order-1 sm:order-2 px-6 py-3 bg-primary-red text-white font-bold rounded-lg shadow-lg hover:bg-primary-red-dark transition duration-150 transform hover:scale-[1.01] flex items-center justify-center">
+                    <i class="fas fa-save mr-2"></i> Guardar Categoría o Proveedor
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

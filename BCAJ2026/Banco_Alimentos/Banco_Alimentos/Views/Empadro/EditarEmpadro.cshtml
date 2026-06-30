@@ -1,0 +1,131 @@
+﻿@model Banco_Alimentos.Models.Empadronados
+
+@{
+    ViewData["Title"] = "Editar Empadronado";
+    Layout = "_Layout";
+}
+
+<style>
+    .card-registro {
+        border-top: 8px solid #D32F2F;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-custom-registro {
+        background-color: #D32F2F;
+        border-color: #D32F2F;
+        color: white;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-custom-registro:hover {
+            background-color: #B71C1C;
+            border-color: #B71C1C;
+            color: white;
+        }
+
+    .btn-cancelar {
+        background-color: #FFC107;
+        border-color: #FFC107;
+        color: #333; 
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-cancelar:hover {
+            background-color: #E0A800;
+            border-color: #E0A800;
+            color: #333;
+        }
+
+    .text-danger-custom {
+        color: #D32F2F !important;
+        font-size: 0.85em;
+    }
+
+    .form-control-minimal:focus {
+        border-color: #FFC107; 
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+
+    .titulo-principal {
+        color: #D32F2F; 
+        font-weight: 700;
+        border-bottom: 2px solid #FFC107; 
+        padding-bottom: 5px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card p-4 card-registro bg-white">
+                <h2 class="text-center titulo-principal">MODIFICAR BENEFICIARIO</h2>
+
+                <form asp-action="EditarEmpadro">
+                    <div asp-validation-summary="ModelOnly" class="text-danger-custom mb-3"></div>
+
+                    <input type="hidden" asp-for="Id_Empadronado" />
+
+                    <input type="hidden" asp-for="fechaemp_Empadro" />
+
+
+                    <div class="mb-3">
+                        <label asp-for="DNI_Empadro" class="form-label">DNI</label>
+                        <input asp-for="DNI_Empadro" class="form-control form-control-minimal" />
+                        <span asp-validation-for="DNI_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="nombre_Empadro" class="form-label">Nombre(s)</label>
+                        <input asp-for="nombre_Empadro" class="form-control form-control-minimal" />
+                        <span asp-validation-for="nombre_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="apellido_Empadro" class="form-label">Apellido(s)</label>
+                        <input asp-for="apellido_Empadro" class="form-control form-control-minimal" />
+                        <span asp-validation-for="apellido_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="fechaNaci_Empadro" class="form-label">Fecha de Nacimiento</label>
+
+                        <input asp-for="fechaNaci_Empadro"
+                               type="date"
+                               value="@Model.fechaNaci_Empadro?.ToString("yyyy-MM-dd")"
+                               class="form-control form-control-minimal"
+                               data-val="false" />
+
+                        <span asp-validation-for="fechaNaci_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="cantiperso_Empadro" class="form-label">Número de personas que viven</label>
+                        <input asp-for="cantiperso_Empadro" type="number" class="form-control form-control-minimal" />
+                        <span asp-validation-for="cantiperso_Empadro" class="text-danger-custom"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <a asp-action="ListEmpadro" class="btn btn-lg btn-cancelar fw-bold w-100">
+                                <i class="bi bi-arrow-left"></i> Cancelar y Volver
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <button type="submit" class="btn btn-lg btn-custom-registro fw-bold w-100">
+                                <i class="bi bi-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,777 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Afganistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Albania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Alemania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Andorra" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Angola" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Antigua y Barbuda" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Arabia Saudita" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Argelia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Argentina" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Armenia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Australia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Austria" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Azerbaiyán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bahamas" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bangladés" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Barbados" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Baréin" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bélgica" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Belice" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Benín" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bielorrusia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Birmania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bolivia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bosnia y Herzegovina" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Botsuana" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Brasil" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Brunéi" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bulgaria" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Burkina Faso" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Burundi" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Bután" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Cabo Verde" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Camboya" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Camerún" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Canadá" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Catar" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Chad" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Chile" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "China" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Chipre" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Colombia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Comoras" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Congo" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Corea del Norte" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Corea del Sur" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Costa de Marfil" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Costa Rica" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Croacia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Cuba" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Dinamarca" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Dominica" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Ecuador" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Egipto" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "El Salvador" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Emiratos Árabes Unidos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Eritrea" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Eslovaquia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Eslovenia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "España" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Estados Unidos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Estonia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Esuatini" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Etiopía" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Filipinas" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Finlandia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Fiyi" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Francia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Gabón" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Gambia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Georgia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Ghana" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Granada" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Grecia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Guatemala" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Guinea" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Guinea-Bisáu" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Guinea Ecuatorial" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Guyana" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Haití" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Honduras" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Hungría" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "India" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Indonesia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Irak" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Irán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Irlanda" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Islandia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Islas Marshall" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Islas Salomón" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Israel" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Italia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Jamaica" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Japón" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Jordania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Kazajistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Kenia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Kirguistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Kiribati" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Kuwait" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Laos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Lesoto" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Letonia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Líbano" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Liberia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Libia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Liechtenstein" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Lituania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Luxemburgo" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Madagascar" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Malasia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Malaui" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Maldivas" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Malí" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Malta" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Marruecos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Mauricio" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Mauritania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "México" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Micronesia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Moldavia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Mónaco" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Mongolia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Montenegro" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Mozambique" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Namibia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Nauru" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Nepal" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Nicaragua" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Níger" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Nigeria" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Noruega" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Nueva Zelanda" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Omán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Países Bajos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Pakistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Palaos" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Palestina" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Panamá" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Papúa Nueva Guinea" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Paraguay" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Perú" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Polonia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Portugal" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Reino Unido" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "República Centroafricana" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "República Checa" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "República Dominicana" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Ruanda" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Rumania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Rusia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Samoa" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "San Cristóbal y Nieves" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "San Marino" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "San Vicente y las Granadinas" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Santa Lucía" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Santo Tomé y Príncipe" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Senegal" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Serbia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Seychelles" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Sierra Leona" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Singapur" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Siria" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Somalia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Sri Lanka" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Sudáfrica" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Sudán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Sudán del Sur" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Suecia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Suiza" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Surinam" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Tailandia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Tanzania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Tayikistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Timor Oriental" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Togo" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Tonga" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Trinidad y Tobago" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Túnez" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Turkmenistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Turquía" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Tuvalu" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Ucrania" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Uganda" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Uruguay" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Uzbekistán" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Vanuatu" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Vaticano" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Venezuela" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Vietnam" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Yemen" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Yibuti" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Zambia" }
+    },
+    {
+      "type": "Feature",
+      "properties": { "PAIS": "Zimbabue" }
+    }
+  ]
+}

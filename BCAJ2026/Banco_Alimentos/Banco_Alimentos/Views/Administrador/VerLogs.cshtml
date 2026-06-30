@@ -1,0 +1,131 @@
+@model IEnumerable<Banco_Alimentos.Models.LogAuditoria>
+
+@{
+    ViewData["Title"] = "Logs de Auditoria";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var modulos = ViewBag.Modulos as List<string> ?? new List<string>();
+    var acciones = ViewBag.Acciones as List<string> ?? new List<string>();
+    string? moduloSeleccionado = ViewBag.ModuloSeleccionado as string;
+    string? accionSeleccionada = ViewBag.AccionSeleccionada as string;
+    string? fechaDesde = ViewBag.FechaDesde as string;
+    string? fechaHasta = ViewBag.FechaHasta as string;
+}
+
+<style>
+    .audit-wrap { max-width: 1220px; margin: 0 auto; }
+    .audit-header { border-bottom: 4px solid #ffc107; padding-bottom: 12px; margin-bottom: 22px; }
+    .audit-title { display: flex; align-items: center; gap: 10px; color: #1f2937; font-size: 1.85rem; font-weight: 800; margin: 0; }
+    .audit-title i { color: #c62828; }
+    .audit-filter { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 18px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06); margin-bottom: 18px; }
+    .audit-table-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06); }
+    .audit-table th { background: #9f1d1d; color: #fff; font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
+    .audit-table td { vertical-align: middle; font-size: 0.86rem; }
+    .audit-description { min-width: 280px; max-width: 420px; }
+    .badge-action { background: #fff4cc; color: #7a4f00; border: 1px solid #ffd45c; font-weight: 700; }
+</style>
+
+<div class="audit-wrap">
+    <header class="audit-header">
+        <h1 class="audit-title">
+            <i class="bi bi-shield-lock-fill"></i>
+            Logs de Auditoria
+        </h1>
+        <p class="text-muted mb-0 mt-2">Consulta los movimientos importantes realizados dentro del sistema.</p>
+    </header>
+
+    <form asp-action="VerLogs" method="get" class="audit-filter">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Modulo</label>
+                <select name="modulo" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var modulo in modulos)
+                    {
+                        <option value="@modulo" selected="@(modulo == moduloSeleccionado)">@modulo</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Accion</label>
+                <select name="accion" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach (var accion in acciones)
+                    {
+                        <option value="@accion" selected="@(accion == accionSeleccionada)">@accion</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label fw-semibold">Desde</label>
+                <input type="date" name="fechaDesde" value="@fechaDesde" class="form-control" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label fw-semibold">Hasta</label>
+                <input type="date" name="fechaHasta" value="@fechaHasta" class="form-control" />
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-warning fw-bold">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="audit-table-card">
+        <div class="table-responsive">
+            <table class="table table-hover audit-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Usuario</th>
+                        <th>DNI</th>
+                        <th>Modulo</th>
+                        <th>Accion</th>
+                        <th>Descripcion</th>
+                        <th>Entidad</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@log.FechaHora.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                <td>@log.NombreUsuario</td>
+                                <td>@(log.DniUsuario ?? "N/D")</td>
+                                <td>@log.Modulo</td>
+                                <td><span class="badge badge-action">@log.Accion</span></td>
+                                <td class="audit-description">@log.Descripcion</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(log.Entidad))
+                                    {
+                                        <span>@log.Entidad</span>
+                                        @if (log.EntidadId.HasValue)
+                                        {
+                                            <span class="text-muted">#@log.EntidadId</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/D</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">@(log.DireccionIp ?? "N/D")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                No hay logs registrados con los filtros seleccionados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

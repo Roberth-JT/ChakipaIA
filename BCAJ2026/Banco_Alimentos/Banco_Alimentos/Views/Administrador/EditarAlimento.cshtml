@@ -1,0 +1,121 @@
+@model Banco_Alimentos.ViewModels.InventarioAlimentoVM
+
+@{
+    ViewData["Title"] = "Editar Alimento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'dark-gray-text': '#374151',
+                    'subtle-gray': '#F3F4F6',
+                    'light-gray-text': '#6B7280',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-3xl">
+    <div class="flex justify-center mt-4">
+        <div class="w-full bg-white shadow-2xl rounded-xl p-6 sm:p-8 border border-gray-100">
+
+            <h2 class="text-center text-2xl sm:text-3xl font-extrabold text-primary-red border-b-4 border-accent-yellow pb-3 mb-6">
+                <i class="fas fa-edit mr-2"></i>
+                Editar Alimento
+                <span class="ml-2 text-lg font-normal text-light-gray-text">#@Model.Id_Alimento</span>
+            </h2>
+
+            <form asp-action="EditarAlimento" method="post" class="space-y-5">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id_Alimento" />
+                <div asp-validation-summary="ModelOnly" class="text-red-600 text-sm p-2 bg-red-50 rounded hidden"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                    <div class="sm:col-span-2">
+                        <label asp-for="NombreAlimento" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="fas fa-apple-whole mr-1 text-primary-red"></i> Nombre del Alimento
+                        </label>
+                        <input asp-for="NombreAlimento" type="text"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow focus:border-accent-yellow transition text-sm" />
+                        <span asp-validation-for="NombreAlimento" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ID_Categoria" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="fas fa-tag mr-1 text-primary-red"></i> Categoría
+                        </label>
+                        <select asp-for="ID_Categoria" asp-items="Model.CategoriasDisponibles"
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow text-sm">
+                            <option value="">-- Seleccione Categoría --</option>
+                        </select>
+                        <span asp-validation-for="ID_Categoria" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="FechaVencimiento" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="far fa-calendar-xmark mr-1 text-primary-red"></i> Fecha de Vencimiento
+                        </label>
+                        <input asp-for="FechaVencimiento" type="date"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow text-sm"
+                               value="@Model.FechaVencimiento.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FechaVencimiento" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Unidad" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="fas fa-hashtag mr-1 text-primary-red"></i> Cantidad de Unidades
+                        </label>
+                        <input asp-for="Unidad" type="number" min="1"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow text-sm" />
+                        <span asp-validation-for="Unidad" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="CantidadKg" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="fas fa-weight-hanging mr-1 text-primary-red"></i> Cantidad Total (kg)
+                        </label>
+                        <input asp-for="CantidadKg" type="number" step="0.01" min="0.01"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow text-sm" />
+                        <span asp-validation-for="CantidadKg" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label asp-for="Calorias" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                            <i class="fas fa-fire-flame-curved mr-1 text-primary-red"></i> Calorías por Unidad (kcal)
+                        </label>
+                        <input asp-for="Calorias" type="number" step="1" min="0"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow text-sm" />
+                        <span asp-validation-for="Calorias" class="text-red-600 text-xs mt-1 block"></span>
+                    </div>
+
+                </div>
+
+                <div class="flex justify-between pt-4 border-t border-gray-200">
+                    <a asp-action="VerInventario"
+                       class="text-light-gray-text hover:text-dark-gray-text font-semibold py-2 px-4 transition flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Cancelar
+                    </a>
+                    <button type="submit"
+                            class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-3 px-6 rounded-lg shadow-xl transition transform hover:scale-[1.02] flex items-center">
+                        <i class="fas fa-save mr-2"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

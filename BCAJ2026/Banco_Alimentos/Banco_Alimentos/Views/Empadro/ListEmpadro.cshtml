@@ -1,0 +1,178 @@
+﻿@model IEnumerable<Banco_Alimentos.Models.Empadronados>
+@{
+    Layout = "_Layout";
+}
+@{
+    ViewData["Title"] = "Listado de Empadronados";
+    int totalJefesFamilia = Model?.Count() ?? 0;
+    int totalMiembrosFamilia = Model?.Sum(e => e.cantiperso_Empadro) ?? 0;
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'accent-yellow': '#FFC107',
+                    'subtle-gray': '#F9FAFB',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-2 sm:p-4 md:p-8 max-w-6xl">
+
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 pb-2 border-b-2 border-primary-red/50 flex items-center">
+        <i class="fas fa-users text-primary-red mr-3"></i>
+        Listado de Empadronados
+    </h1>
+
+    <div id="sticky-header" class="sticky top-0 z-20 bg-white shadow-lg rounded-xl p-3 sm:p-4 mb-4 border border-gray-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5 items-center">
+
+            <div class="bg-red-50 border-l-4 border-primary-red p-3 rounded-lg flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-[10px] sm:text-xs text-gray-500 font-medium uppercase">Jefes Registrados</p>
+                    <p class="text-lg sm:text-xl font-bold text-primary-red">@totalJefesFamilia</p>
+                </div>
+                <i class="fas fa-users-cog text-2xl sm:text-3xl text-primary-red/30"></i>
+            </div>
+
+            <div class="bg-yellow-50 border-l-4 border-accent-yellow p-3 rounded-lg flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-[10px] sm:text-xs text-gray-500 font-medium uppercase">Total Beneficiados</p>
+                    <p class="text-lg sm:text-xl font-bold text-accent-yellow">@totalMiembrosFamilia</p>
+                </div>
+                <i class="fas fa-people-group text-2xl sm:text-3xl text-accent-yellow/30"></i>
+            </div>
+
+            <div class="w-full flex shadow-sm rounded-lg overflow-hidden border border-gray-200 sm:col-span-2 lg:col-span-1">
+                <input type="text" id="searchTable" placeholder="DNI o Nombre..."
+                       class="p-2.5 flex-grow focus:outline-none focus:ring-2 focus:ring-accent-yellow text-sm text-gray-700"
+                       value="@ViewData["CurrentFilter"]" />
+                <button id="btnSearchTable" class="bg-primary-red text-white px-4 hover:bg-red-800 transition duration-200">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["MensajeExito"] != null || TempData["MensajeError"] != null)
+    {
+        <div class="mb-6">
+            @if (TempData["MensajeExito"] != null)
+            {
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-3 rounded-lg text-sm">
+                    <span class="font-bold">Éxito:</span> @TempData["MensajeExito"]
+                </div>
+            }
+            @if (TempData["MensajeError"] != null)
+            {
+                <div class="bg-red-100 border-l-4 border-primary-red text-primary-red p-3 rounded-lg text-sm">
+                    <span class="font-bold">Error:</span> @TempData["MensajeError"]
+                </div>
+            }
+        </div>
+    }
+
+    <div class="bg-white p-2 sm:p-4 md:p-6 rounded-xl shadow-xl border border-gray-100">
+        <div class="overflow-x-auto border border-gray-200 rounded-lg shadow-inner">
+            <table class="min-w-full bg-white border-collapse" id="empadronadosTable">
+                <thead class="bg-primary-red text-white text-xs sm:text-sm uppercase tracking-wider">
+                    <tr>
+                        <th class="p-3 text-left font-semibold">Apellidos</th>
+                        <th class="p-3 text-left font-semibold">Nombres</th>
+                        <th class="p-3 text-left font-semibold">DNI</th>
+                        <th class="p-3 text-center font-semibold">Fam.</th>
+                        <th class="p-3 text-left font-semibold">Fecha</th>
+                        <th class="p-3 text-center font-semibold">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBodyEmpadronados" class="divide-y divide-gray-100 text-xs sm:text-sm">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr id="noDataRowInitial">
+                            <td colspan="6" class="p-8 text-center text-gray-500 bg-subtle-gray">
+                                <i class="fas fa-info-circle text-xl mb-2 block"></i> No hay empadronados.
+                            </td>
+                        </tr>
+                    }
+
+                    <tr id="noResultsRow" style="display: none;">
+                        <td colspan="6" class="p-8 text-center text-primary-red bg-red-50">
+                            <i class="fas fa-exclamation-triangle text-xl mb-2 block"></i> La persona no está Empadronada
+                        </td>
+                    </tr>
+
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr class="data-row hover:bg-yellow-50/30 transition duration-75">
+                                <td class="p-3 text-gray-700 font-medium">@item.apellido_Empadro</td>
+                                <td class="p-3 text-gray-700">@item.nombre_Empadro</td>
+                                <td class="p-3 font-mono text-gray-600">@item.DNI_Empadro</td>
+                                <td class="p-3 text-center text-gray-600">@item.cantiperso_Empadro</td>
+                                <td class="p-3 text-gray-600 whitespace-nowrap">@item.fechaemp_Empadro.ToString("dd/MM/yy")</td>
+                                <td class="p-3">
+                                    <div class="flex justify-center items-center gap-2">
+                                        <a asp-action="EditarEmpadro" asp-route-id="@item.Id_Empadronado"
+                                           class="p-2 sm:px-3 sm:py-1 bg-accent-yellow text-gray-800 rounded-md hover:bg-yellow-500 transition shadow-sm flex items-center"
+                                           title="Editar">
+                                            <i class="fas fa-edit"></i> <span class="hidden lg:inline ml-1">Editar</span>
+                                        </a>
+
+                                        <a asp-action="EliminarEmpadro" asp-route-id="@item.Id_Empadronado"
+                                           class="p-2 sm:px-3 sm:py-1 bg-primary-red text-white rounded-md hover:bg-red-800 transition shadow-sm flex items-center"
+                                           title="Eliminar">
+                                            <i class="fas fa-trash-alt"></i> <span class="hidden lg:inline ml-1">Borrar</span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tu lógica de filtrado se mantiene intacta para no romper la funcionalidad
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('searchTable');
+        const tableBody = document.getElementById('tableBodyEmpadronados');
+        const noResultsRow = document.getElementById('noResultsRow');
+        const noDataRowInitial = document.getElementById('noDataRowInitial');
+
+        searchInput.addEventListener('keyup', function () {
+            const filter = searchInput.value.toUpperCase().trim();
+            const dataRows = tableBody.querySelectorAll('tr.data-row');
+            let visibleRowsCount = 0;
+
+            if (noDataRowInitial) noDataRowInitial.style.display = 'none';
+            noResultsRow.style.display = 'none';
+
+            dataRows.forEach(row => {
+                const text = row.textContent.toUpperCase();
+                if (text.includes(filter)) {
+                    row.style.display = "";
+                    visibleRowsCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            if (filter.length > 0 && visibleRowsCount === 0) {
+                noResultsRow.style.display = '';
+            } else if (filter.length === 0 && visibleRowsCount === 0 && noDataRowInitial) {
+                noDataRowInitial.style.display = '';
+            }
+        });
+    });
+</script>

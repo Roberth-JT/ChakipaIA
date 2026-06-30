@@ -1,0 +1,143 @@
+@model IEnumerable<Banco_Alimentos.ViewModels.FechaEntregaVM>
+
+@{
+    ViewData["Title"] = "Entregas Registradas";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#B91C1C',
+                    'primary-red-dark': '#991B1B',
+                    'accent-yellow': '#FBBF24',
+                    'accent-yellow-dark': '#F59E0B',
+                    'subtle-gray': '#F9FAFB',
+                    'dark-gray-text': '#374151',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-4xl">
+
+    <div class="bg-white shadow-lg rounded-xl p-6 sm:p-8">
+
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+            <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                <i class="fas fa-calendar-check mr-3 text-primary-red text-2xl"></i>
+                Entregas Registradas
+            </h1>
+            <a asp-controller="Empadro" asp-action="ControlEntrega"
+               class="bg-primary-red hover:bg-primary-red-dark text-white font-bold py-2 px-4 rounded-lg shadow transition text-sm flex items-center">
+                <i class="fas fa-plus mr-2"></i> Nueva Entrega
+            </a>
+        </div>
+
+        <div class="mb-6">
+            <label for="searchDate" class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                <i class="far fa-calendar-alt mr-1 text-primary-red"></i> Filtrar por Fecha
+            </label>
+            <div class="flex items-center gap-3">
+                <input type="date" id="searchDate"
+                       class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-red focus:border-primary-red text-sm">
+                <button id="btnLimpiar"
+                        class="text-sm text-gray-500 hover:text-primary-red hover:underline transition flex items-center">
+                    <i class="fas fa-times-circle mr-1"></i> Mostrar todas
+                </button>
+            </div>
+        </div>
+
+        @if (TempData["MensajeExito"] != null)
+        {
+            <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg border-l-4 border-green-500 flex items-center">
+                <i class="fas fa-check-circle mr-2"></i> @TempData["MensajeExito"]
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="bg-subtle-gray border-l-4 border-accent-yellow text-gray-700 p-6 rounded-xl text-center" role="alert">
+                <i class="fas fa-inbox text-4xl text-accent-yellow mb-3 block"></i>
+                <p class="font-bold text-primary-red text-lg mb-1">Sin Registros</p>
+                <p class="text-sm text-gray-600 mb-4">Aún no hay entregas registradas en el sistema.</p>
+                <a asp-controller="Empadro" asp-action="ControlEntrega"
+                   class="inline-flex items-center bg-primary-red hover:bg-primary-red-dark text-white font-bold py-2 px-5 rounded-lg shadow transition text-sm">
+                    <i class="fas fa-plus mr-2"></i> Registrar primera entrega
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reportCardContainer">
+                @foreach (var item in Model.OrderByDescending(i => i.FechaEntrega))
+                {
+                    var fechaUrl = item.FechaEntrega.ToString("yyyy-MM-dd");
+                    var dayOfWeek = item.FechaEntrega.ToString("dddd", new System.Globalization.CultureInfo("es-ES"));
+
+                    <div class="report-card bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col"
+                         data-date="@fechaUrl">
+
+                        <a href="@Url.Action("VerReporteEntrega", "Empadro", new { fecha = fechaUrl })"
+                           class="flex items-start justify-between p-4 hover:bg-subtle-gray transition">
+                            <div class="flex-1">
+                                <p class="text-base font-bold text-primary-red">
+                                    @item.FechaEntrega.ToString("dd MMMM yyyy")
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1 uppercase">@dayOfWeek</p>
+                                <p class="text-xs text-gray-600 mt-2">
+                                    <span class="font-semibold">@item.TotalEntregas</span> beneficiario(s) atendido(s)
+                                </p>
+                            </div>
+                            <span class="ml-3 inline-flex items-center justify-center h-10 w-10 text-sm font-extrabold text-dark-gray-text bg-accent-yellow rounded-full shadow flex-shrink-0">
+                                @item.TotalEntregas
+                            </span>
+                        </a>
+
+                        <div class="flex border-t border-gray-100">
+                            <a href="@Url.Action("VerReporteEntrega", "Empadro", new { fecha = fechaUrl })"
+                               class="flex-1 py-2 text-center text-xs font-semibold text-primary-red hover:bg-red-50 transition border-r border-gray-100 flex items-center justify-center gap-1">
+                                <i class="fas fa-eye"></i> Ver Reporte
+                            </a>
+                            <a href="@Url.Action("RegistrarSalidaCompleta", "Administrador", new { fechaConsolidacion = fechaUrl })"
+                               class="flex-1 py-2 text-center text-xs font-semibold text-dark-gray-text bg-accent-yellow hover:bg-accent-yellow-dark transition flex items-center justify-center gap-1">
+                                <i class="fas fa-box-open"></i> Registrar Salida
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dateInput = document.getElementById('searchDate');
+            const cardContainer = document.getElementById('reportCardContainer');
+            const btnLimpiar = document.getElementById('btnLimpiar');
+
+            function applyFilters() {
+                if (!cardContainer) return;
+                const selected = dateInput ? dateInput.value : '';
+                const cards = cardContainer.querySelectorAll('.report-card');
+                cards.forEach(card => {
+                    const show = selected === '' || card.dataset.date === selected;
+                    card.style.display = show ? 'flex' : 'none';
+                });
+            }
+
+            if (dateInput) dateInput.addEventListener('change', applyFilters);
+            if (btnLimpiar) btnLimpiar.addEventListener('click', function () {
+                if (dateInput) dateInput.value = '';
+                applyFilters();
+            });
+        });
+    </script>
+}

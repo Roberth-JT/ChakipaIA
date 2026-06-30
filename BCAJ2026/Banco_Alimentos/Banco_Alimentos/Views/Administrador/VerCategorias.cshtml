@@ -1,0 +1,231 @@
+﻿@* @model IEnumerable<Banco_Alimentos.Models.Categorias>
+
+@{
+    ViewData["Title"] = "Gestión de Categorías";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F', 
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107', 
+                    'accent-yellow-dark': '#FFB300',
+                    'subtle-gray': '#F3F4F6',
+                    'dark-gray-text': '#374151',
+                    'light-gray-text': '#6B7280',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+
+    <header class="mb-8">
+        <h1 class="text-3xl font-extrabold text-dark-gray-text border-b-4 border-accent-yellow pb-2 flex items-center">
+            <i class="fas fa-cubes w-7 h-7 mr-3 text-primary-red"></i>
+            Gestión de Categorías o Proveedores
+        </h1>
+        <p class="text-light-gray-text mt-2 text-lg">Administra las categorías de alimentos registradas en el sistema.</p>
+    </header>
+
+    <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100">
+
+        <div class="p-5 bg-subtle-gray border-b border-gray-200 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-dark-gray-text">Lista de Categorías o Proveedores</h2>
+
+            <a asp-action="RegistrarCategoria"
+               class="bg-primary-red hover:bg-primary-red-dark text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center text-sm transform hover:scale-[1.03]">
+                <i class="fas fa-plus mr-2"></i> Nueva Categoría o Proveedor
+            </a>
+        </div>
+
+        <div class="p-6">
+
+            @if (TempData["MensajeExito"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg dark:bg-green-200 dark:text-green-800" role="alert">
+                    <span class="font-medium">Éxito:</span> @TempData["MensajeExito"]
+                </div>
+            }
+            @if (TempData["MensajeError"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-200 dark:text-red-800" role="alert">
+                    <span class="font-medium">Error:</span> @TempData["MensajeError"]
+                </div>
+            }
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200" id="dataTable">
+                    <thead class="bg-primary-red">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                CATEGORÍAS O PROVEEDORES
+                            </th>
+                            <th class="px-6 py-3 text-center text-xs font-bold text-white uppercase tracking-wider w-[200px]">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-100">
+                        @if (Model != null)
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr class="hover:bg-yellow-50 transition duration-100">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-dark-gray-text">
+                                        @Html.DisplayFor(modelItem => item.Nombre_Categoria)
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+
+                                        <a asp-action="EditarCategoria"
+                                           asp-route-id="@item.ID_Categoria"
+                                           class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-1.5 px-3 rounded-lg text-xs shadow-md transition duration-150 inline-flex items-center"
+                                           title="Editar">
+                                            <i class="fas fa-edit mr-1"></i> Editar
+                                        </a>
+
+                                        <form asp-action="EliminarCategoria"
+                                              method="post"
+                                              asp-route-id="@item.ID_Categoria"
+                                              class="inline-block ml-2"
+                                              onsubmit="return confirm('¿Está seguro de que desea eliminar la categoría: @item.Nombre_Categoria?');">
+                                            <button type="submit"
+                                                    class="bg-primary-red hover:bg-primary-red-dark text-white font-bold py-1.5 px-3 rounded-lg text-xs shadow-md transition duration-150 inline-flex items-center"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash-alt mr-1"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div> *@
+@model IEnumerable<Banco_Alimentos.Models.Categorias>
+
+@{
+    ViewData["Title"] = "Gestión de Categorías";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'subtle-gray': '#F3F4F6',
+                    'dark-gray-text': '#374151',
+                    'light-gray-text': '#6B7280',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-3 sm:p-6 lg:p-8 max-w-7xl">
+
+    <header class="mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-dark-gray-text border-b-4 border-accent-yellow pb-2 flex items-center">
+            <i class="fas fa-cubes w-6 h-6 sm:w-7 sm:h-7 mr-3 text-primary-red"></i>
+            <span class="leading-tight">Gestión de Categorías o Proveedores</span>
+        </h1>
+        <p class="text-light-gray-text mt-2 text-base sm:text-lg">Administra las categorías de alimentos registradas en el sistema.</p>
+    </header>
+
+    <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100">
+
+        <div class="p-4 sm:p-5 bg-subtle-gray border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h2 class="text-lg sm:text-xl font-bold text-dark-gray-text">Lista de Categorías o Proveedores</h2>
+
+            <a asp-action="RegistrarCategoria"
+               class="w-full sm:w-auto bg-primary-red hover:bg-primary-red-dark text-white font-bold py-2.5 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex justify-center items-center text-sm transform hover:scale-[1.02] active:scale-[0.98]">
+                <i class="fas fa-plus mr-2"></i> Nueva Categoría
+            </a>
+        </div>
+
+        <div class="p-4 sm:p-6">
+
+            @if (TempData["MensajeExito"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-green-700 bg-green-100 rounded-lg" role="alert">
+                    <span class="font-medium">Éxito:</span> @TempData["MensajeExito"]
+                </div>
+            }
+            @if (TempData["MensajeError"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg" role="alert">
+                    <span class="font-medium">Error:</span> @TempData["MensajeError"]
+                </div>
+            }
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                <table class="min-w-full divide-y divide-gray-200" id="dataTable">
+                    <thead class="bg-primary-red text-white">
+                        <tr>
+                            <th scope="col" class="px-4 sm:px-6 py-4 text-left text-xs font-bold uppercase tracking-wider">
+                                CATEGORÍAS O PROVEEDORES
+                            </th>
+                            <th scope="col" class="px-4 sm:px-6 py-4 text-center text-xs font-bold uppercase tracking-wider w-[180px] sm:w-[220px]">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-100">
+                        @if (Model != null)
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr class="hover:bg-yellow-50/50 transition duration-100">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-dark-gray-text">
+                                        @Html.DisplayFor(modelItem => item.Nombre_Categoria)
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="flex flex-row justify-center gap-2">
+                                            <a asp-action="EditarCategoria"
+                                               asp-route-id="@item.ID_Categoria"
+                                               class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-1.5 px-2.5 sm:px-3 rounded-lg text-xs shadow-sm transition duration-150 flex items-center"
+                                               title="Editar">
+                                                <i class="fas fa-edit sm:mr-1"></i> <span class="hidden sm:inline">Editar</span>
+                                            </a>
+
+                                            <form asp-action="EliminarCategoria"
+                                                  method="post"
+                                                  asp-route-id="@item.ID_Categoria"
+                                                  class="inline-block"
+                                                  onsubmit="return confirm('¿Está seguro de que desea eliminar la categoría: @item.Nombre_Categoria?');">
+                                                <button type="submit"
+                                                        class="bg-primary-red hover:bg-primary-red-dark text-white font-bold py-1.5 px-2.5 sm:px-3 rounded-lg text-xs shadow-sm transition duration-150 flex items-center"
+                                                        title="Eliminar">
+                                                    <i class="fas fa-trash-alt sm:mr-1"></i> <span class="hidden sm:inline">Eliminar</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

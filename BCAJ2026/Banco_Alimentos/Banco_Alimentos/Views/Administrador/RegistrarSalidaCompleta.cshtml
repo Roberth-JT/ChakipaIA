@@ -1,0 +1,253 @@
+@model Banco_Alimentos.ViewModels.RegistroSalidaCompletaVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Registrar Salida de Kits";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var alimentosInventario = ViewBag.AlimentosInventario as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'success-green': '#10B981',
+                    'success-green-dark': '#059669',
+                    'danger-red': '#DC2626',
+                    'dark-gray-text': '#374151',
+                    'subtle-gray': '#F3F4F6',
+                    'light-gray-text': '#6B7280',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
+    <div class="flex justify-center mt-5">
+        <div class="w-full bg-white shadow-2xl rounded-xl p-6 sm:p-8 border border-gray-100">
+
+            <h2 class="text-center text-3xl font-extrabold text-primary-red border-b-4 border-accent-yellow pb-3 mb-6">
+                <i class="fas fa-boxes-packing mr-2"></i>
+                Registrar Salida de Kits
+            </h2>
+
+            @if (TempData["MensajeInfo"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-blue-700 bg-blue-50 rounded-lg border-l-4 border-blue-400" role="alert">
+                    <i class="fas fa-circle-info mr-2"></i>
+                    <span class="font-medium">Info:</span> @TempData["MensajeInfo"]
+                </div>
+            }
+
+            @if (ViewData["MensajeError"] != null || TempData["MensajeError"] != null)
+            {
+                <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border-l-4 border-red-500" role="alert">
+                    <i class="fas fa-circle-xmark mr-2"></i>
+                    <span class="font-medium">Error:</span> @(ViewData["MensajeError"] ?? TempData["MensajeError"])
+                </div>
+            }
+
+            @if (!alimentosInventario.Any())
+            {
+                <div class="p-4 mb-4 text-sm text-yellow-700 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                    <i class="fas fa-triangle-exclamation mr-2"></i>
+                    <span class="font-medium">Sin inventario:</span>
+                    No hay alimentos disponibles.
+                    <a asp-action="IngresarAlimento" class="underline font-bold ml-1">Ingresar alimentos al inventario</a>
+                </div>
+            }
+
+            <form asp-action="RegistrarSalidaCompleta" method="post" id="salidaForm" class="space-y-8">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger p-2 border border-red-300 bg-red-50 rounded hidden"></div>
+
+                <div class="space-y-4">
+                    <h5 class="text-dark-gray-text font-bold text-lg border-b border-gray-200 pb-2 flex items-center">
+                        <i class="far fa-calendar-alt mr-2 text-accent-yellow"></i> Datos Generales
+                    </h5>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label asp-for="FechaSalida" class="block text-sm font-semibold text-dark-gray-text mb-1">
+                                Fecha de la Salida de Kits
+                            </label>
+                            <input asp-for="FechaSalida" type="date"
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow focus:border-accent-yellow transition text-sm"
+                                   value="@Model.FechaSalida.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="FechaSalida" class="text-red-600 text-xs mt-1 block"></span>
+                            <p class="text-xs text-light-gray-text mt-1">Puede registrar salidas de fechas anteriores.</p>
+                        </div>
+                        <div>
+                            <label asp-for="ObservacionSalida" class="block text-sm font-semibold text-dark-gray-text mb-1">Observaciones</label>
+                            <textarea asp-for="ObservacionSalida"
+                                      class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent-yellow transition text-sm"
+                                      rows="3"
+                                      placeholder="Observaciones adicionales sobre la salida"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h5 class="text-dark-gray-text font-bold text-lg border-b border-gray-200 pb-2 flex items-center">
+                        <i class="fas fa-boxes mr-2 text-primary-red"></i> Alimentos del Kit
+                        <span class="ml-2 text-xs font-normal text-light-gray-text">(seleccione del inventario disponible)</span>
+                    </h5>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                        <table class="min-w-full divide-y divide-gray-200" id="itemsTable">
+                            <thead class="bg-primary-red">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider w-1/2">Alimento (Inventario)</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider w-1/4">Peso por Familia (kg)</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold text-white uppercase tracking-wider w-16">Quitar</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100" id="itemsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyMsg" class="text-center text-light-gray-text py-6 text-sm">
+                        <i class="fas fa-hand-pointer text-2xl mb-2 opacity-40"></i>
+                        <p>Haga clic en "Añadir Alimento" para agregar items al kit.</p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" id="addItemButton"
+                                @(alimentosInventario.Any() ? "" : "disabled")
+                                class="bg-success-green hover:bg-success-green-dark text-white font-bold py-2 px-4 rounded-lg shadow transition flex items-center text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-plus mr-2"></i> Añadir Alimento
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4 border-t border-gray-200">
+                    <a asp-action="MenuEmpa" asp-controller="Empadro"
+                       class="text-light-gray-text hover:text-dark-gray-text font-semibold py-2 px-4 transition flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Cancelar y Volver
+                    </a>
+                    <button type="submit" id="submitButton"
+                            class="bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold py-3 px-6 rounded-lg shadow-xl transition transform hover:scale-[1.02] flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled>
+                        <i class="fas fa-save mr-2"></i> Registrar Salida
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        var itemIndex = 0;
+
+        // Alimentos del inventario agrupados por categoría
+        var alimentosData = @Html.Raw(JsonSerializer.Serialize(alimentosInventario.Select(a => new {
+            value = a.Value,
+            text = a.Text,
+            group = a.Group?.Name ?? "Sin Categoría"
+        })));
+
+        var existingItems = @Html.Raw(JsonSerializer.Serialize(Model.Items.Select(i => new {
+            idAlimento = i.Id_Alimento,
+            peso = i.Peso
+        })));
+
+        function getAlimentoOptions(selectedValue) {
+            // Agrupar por categoría
+            var groups = {};
+            alimentosData.forEach(function(a) {
+                if (!groups[a.group]) groups[a.group] = [];
+                groups[a.group].push(a);
+            });
+
+            var opts = '<option value="">-- Seleccione Alimento --</option>';
+            Object.keys(groups).sort().forEach(function(group) {
+                opts += `<optgroup label="${group}">`;
+                groups[group].forEach(function(a) {
+                    var sel = (selectedValue && selectedValue == a.value) ? 'selected' : '';
+                    opts += `<option value="${a.value}" ${sel}>${a.text}</option>`;
+                });
+                opts += '</optgroup>';
+            });
+            return opts;
+        }
+
+        function getNewRowHtml(index, selectedValue, pesoValue) {
+            return `
+                <tr id="row-${index}" class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-2">
+                        <select name="Items[${index}].Id_Alimento"
+                                class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-accent-yellow text-sm"
+                                required onchange="updateValidity()">
+                            ${getAlimentoOptions(selectedValue)}
+                        </select>
+                    </td>
+                    <td class="px-4 py-2">
+                        <input type="number" step="0.01" name="Items[${index}].Peso"
+                               class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-accent-yellow text-sm"
+                               placeholder="0.00" min="0.01" required oninput="updateValidity()" value="${pesoValue || ''}" />
+                        <span class="text-xs text-light-gray-text">kg por familia</span>
+                    </td>
+                    <td class="px-4 py-2 text-center">
+                        <button type="button" onclick="removeItem(${index})"
+                                class="text-danger-red hover:text-primary-red-dark transition text-xl" title="Eliminar">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        }
+
+        function updateValidity() {
+            var rows = document.querySelectorAll('#itemsTableBody tr');
+            var emptyMsg = document.getElementById('emptyMsg');
+            emptyMsg.style.display = rows.length === 0 ? 'block' : 'none';
+
+            var allValid = rows.length > 0;
+            rows.forEach(function(row) {
+                var sel = row.querySelector('select');
+                var inp = row.querySelector('input[type="number"]');
+                if (!sel || !sel.value || !inp || !inp.value || parseFloat(inp.value) <= 0) {
+                    allValid = false;
+                }
+            });
+            document.getElementById('submitButton').disabled = !allValid;
+        }
+
+        document.getElementById('addItemButton').addEventListener('click', function() {
+            document.getElementById('itemsTableBody').insertAdjacentHTML('beforeend', getNewRowHtml(itemIndex, null, null));
+            itemIndex++;
+            updateValidity();
+        });
+
+        function removeItem(index) {
+            var row = document.getElementById('row-' + index);
+            if (row) { row.remove(); }
+            updateValidity();
+        }
+        window.removeItem = removeItem;
+
+        existingItems.forEach(function(item) {
+            if (item.idAlimento) {
+                document.getElementById('itemsTableBody').insertAdjacentHTML(
+                    'beforeend',
+                    getNewRowHtml(itemIndex, item.idAlimento, item.peso)
+                );
+                itemIndex++;
+            }
+        });
+
+        updateValidity();
+    </script>
+}

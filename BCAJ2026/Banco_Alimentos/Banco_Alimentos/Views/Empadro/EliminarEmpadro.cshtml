@@ -1,0 +1,48 @@
+﻿@model Banco_Alimentos.Models.Empadronados
+
+@{
+    ViewData["Title"] = "Confirmar Eliminación";
+    Layout = "_Layout";
+}
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="container mx-auto p-4 md:p-8 max-w-xl">
+    <div class="bg-white p-6 rounded-xl shadow-2xl border-t-4 border-red-500">
+
+        <h1 class="text-3xl font-extrabold text-red-700 mb-4">
+            <i class="fas fa-exclamation-triangle mr-2"></i> Confirmar Eliminación
+        </h1>
+
+        <p class="text-gray-700 mb-6 border-b pb-4">
+            Estás a punto de eliminar el siguiente registro de empadronado. Esta acción no se puede deshacer.
+            ¿Estás seguro que deseas eliminar a:
+        </p>
+        <div class="space-y-4 mb-8 p-4 bg-red-50 rounded-lg border border-red-200">
+            <div class="flex justify-between border-b pb-2">
+                <span class="font-semibold text-gray-600">Nombre Completo:</span>
+                <span class="font-bold text-red-800">@Html.DisplayFor(model => model.nombre_Empadro) @Html.DisplayFor(model => model.apellido_Empadro)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-600">DNI:</span>
+                <span class="text-red-800 font-mono">@Html.DisplayFor(model => model.DNI_Empadro)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-semibold text-gray-600">Fecha de Registro:</span>
+                <span class="text-red-800">@Model.fechaemp_Empadro.ToString("dd/MM/yyyy")</span>
+            </div>
+        </div>
+        <form asp-action="EliminarEmpadro" method="post">
+            <input type="hidden" asp-for="Id_Empadronado" />
+
+            <div class="flex justify-between items-center space-x-4">
+                <button type="submit" class="flex-1 py-3 bg-red-600 text-white font-bold rounded-lg shadow-lg hover:bg-red-700 transition duration-200 ease-in-out">
+                    <i class="fas fa-trash-alt mr-2"></i> Sí, Eliminar Permanentemente
+                </button>
+
+                <a asp-action="ListEmpadro" class="flex-1 py-3 text-center bg-gray-300 text-gray-800 font-bold rounded-lg shadow-lg hover:bg-gray-400 transition duration-200 ease-in-out">
+                    <i class="fas fa-times-circle mr-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

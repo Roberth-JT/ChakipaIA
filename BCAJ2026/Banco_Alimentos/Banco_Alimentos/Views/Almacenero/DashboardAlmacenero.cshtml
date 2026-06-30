@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Panel del Almacenero";
+    Layout = "_Layout";
+}
+
+<h2>Bienvenido Almacenero</h2>
+<p>Usuario: @Context.Session.GetString("NombreUsuario")</p>
+
+<a class="btn btn-danger" asp-controller="Acceso" asp-action="CerrarSesion">Cerrar Sesión</a>

@@ -1,0 +1,353 @@
+@model Banco_Alimentos.ViewModels.InteligenciaChakipaVM
+
+@{
+    ViewData["Title"] = "Modulo Inteligente Chakipa";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var resultado = Model.Resultado;
+}
+
+<style>
+    .ia-page { max-width: 1180px; margin: 0 auto; }
+    .ia-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        margin-bottom: 18px;
+    }
+    .ia-title { margin: 0; color: #8e1a1a; font-weight: 800; font-size: 1.45rem; }
+    .ia-sub { color: #6b5b5b; font-size: .86rem; margin: 4px 0 0; }
+    .ia-panel {
+        background: #fff; border: 1px solid #e8dfdf; border-radius: 8px;
+        box-shadow: 0 10px 24px rgba(33, 20, 20, .06);
+    }
+    .ia-panel-pad { padding: 18px; }
+    .ia-grid { display: grid; gap: 14px; }
+    .ia-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ia-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ia-stat { padding: 15px; border-left: 4px solid #c62828; }
+    .ia-stat small { display: block; color: #766; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+    .ia-stat strong { display: block; color: #2f2525; font-size: 1.45rem; line-height: 1.25; }
+    .ia-card-title { color: #3b2a2a; font-size: 1rem; font-weight: 800; margin: 0 0 12px; }
+    .ia-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .ia-form .field { min-width: 220px; flex: 1; }
+    .ia-btn {
+        border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    }
+    .ia-btn-primary { background: #ffc107; color: #2d2525; }
+    .ia-btn-primary:hover { background: #ffb300; color: #2d2525; }
+    .ia-btn-red { background: #c62828; color: #fff; }
+    .ia-btn-red:hover { background: #8e1a1a; color: #fff; }
+    .ia-table { margin: 0; font-size: .88rem; }
+    .ia-table thead th { background: #8e1a1a; color: #fff; border: 0; }
+    .ia-badge { border-radius: 999px; padding: 4px 9px; font-size: .74rem; font-weight: 800; }
+    .ia-ok { background: #e7f7ee; color: #0f7a3b; }
+    .ia-bad { background: #fdecec; color: #af1f1f; }
+    .ia-warn { background: #fff7df; color: #876100; }
+    .ia-muted { color: #746969; font-size: .84rem; }
+    .ia-alert { border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; font-size: .88rem; }
+    .ia-alert-error { background: #fdecec; border-left: 4px solid #c62828; color: #7b1515; }
+    .ia-alert-info { background: #eef6ff; border-left: 4px solid #2f74c0; color: #234b75; }
+    .ia-alert-warn { background: #fff8e1; border-left: 4px solid #ffc107; color: #6a4e00; }
+    @@media (max-width: 900px) {
+        .ia-grid-4, .ia-grid-2 { grid-template-columns: 1fr; }
+        .ia-head { align-items: flex-start; flex-direction: column; }
+    }
+</style>
+
+<div class="ia-page">
+    <div class="ia-head">
+        <div>
+            <h1 class="ia-title"><i class="bi bi-cpu me-2"></i>Modulo Inteligente Chakipa</h1>
+            <p class="ia-sub">Prediccion de demanda, optimizacion de kit y sustitucion con inventario real.</p>
+        </div>
+        <a class="ia-btn ia-btn-red" asp-controller="Administrador" asp-action="VerInventario">
+            <i class="bi bi-boxes"></i> Inventario
+        </a>
+    </div>
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="ia-alert ia-alert-error">@TempData["MensajeError"]</div>
+    }
+    @if (TempData["MensajeInfo"] != null)
+    {
+        <div class="ia-alert ia-alert-info">@TempData["MensajeInfo"]</div>
+    }
+
+    <div class="ia-panel ia-panel-pad mb-3">
+        <form asp-action="Ejecutar" method="post" class="ia-form">
+            @Html.AntiForgeryToken()
+            <div class="field">
+                <label asp-for="FechaObjetivo" class="form-label fw-bold">Fecha objetivo</label>
+                <input asp-for="FechaObjetivo" type="date" class="form-control" value="@Model.FechaObjetivo.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="FechaObjetivo" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="ia-btn ia-btn-primary">
+                <i class="bi bi-lightning-charge-fill"></i> Ejecutar modulos
+            </button>
+        </form>
+    </div>
+
+    <div class="ia-grid ia-grid-4 mb-3">
+        <div class="ia-panel ia-stat">
+            <small>Categorias en inventario</small>
+            <strong>@Model.TotalCategoriasInventario</strong>
+        </div>
+        <div class="ia-panel ia-stat">
+            <small>Entregas historicas</small>
+            <strong>@Model.TotalEntregasHistoricas</strong>
+        </div>
+        <div class="ia-panel ia-stat">
+            <small>Jornadas historicas</small>
+            <strong>@Model.TotalJornadasHistoricas</strong>
+        </div>
+        <div class="ia-panel ia-stat">
+            <small>Categorias sin tabla</small>
+            <strong>@Model.CategoriasSinTablaNutricional.Count</strong>
+        </div>
+    </div>
+
+    @if (Model.CategoriasSinTablaNutricional.Any())
+    {
+        <div class="ia-alert ia-alert-warn">
+            <strong>Categorias pendientes de tabla nutricional:</strong>
+            @string.Join(", ", Model.CategoriasSinTablaNutricional)
+        </div>
+    }
+
+    @if (resultado != null)
+    {
+        <div class="ia-grid ia-grid-4 mb-3">
+            <div class="ia-panel ia-stat">
+                <small>Beneficiarios estimados</small>
+                <strong>@resultado.BeneficiariosEstimados</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>Capacidad por inventario</small>
+                <strong>@resultado.CapacidadKitsPorInventario</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>Cobertura de demanda</small>
+                <strong>@(resultado.DemandaCubiertaPorInventario ? "Si" : "No")</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>Categoria limitante</small>
+                <strong>@(resultado.CategoriaLimitanteInventario ?? "N/D")</strong>
+            </div>
+        </div>
+
+        <div class="ia-grid ia-grid-4 mb-3">
+            <div class="ia-panel ia-stat">
+                <small>Muestras historicas</small>
+                <strong>@resultado.MuestrasHistoricas</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>MAE</small>
+                <strong>@(resultado.MuestrasHistoricas >= 5 ? resultado.Mae.ToString() : "N/D")</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>RMSE</small>
+                <strong>@(resultado.MuestrasHistoricas >= 5 ? resultado.Rmse.ToString() : "N/D")</strong>
+            </div>
+            <div class="ia-panel ia-stat">
+                <small>R2</small>
+                <strong>@(resultado.MuestrasHistoricas >= 5 ? resultado.R2.ToString() : "N/D")</strong>
+            </div>
+        </div>
+
+        @if (resultado.Advertencias.Any())
+        {
+            <div class="ia-alert ia-alert-warn">
+                @foreach (var advertencia in resultado.Advertencias)
+                {
+                    <div>@advertencia</div>
+                }
+            </div>
+        }
+
+        <div class="ia-grid ia-grid-2 mb-3">
+            <div class="ia-panel ia-panel-pad">
+                <h2 class="ia-card-title">Resumen</h2>
+                <div class="ia-muted mb-2">@resultado.MetodoPrediccion</div>
+                <div><strong>Estado:</strong> @resultado.EstadoOptimizacion</div>
+                <div><strong>Puntaje nutricional:</strong> @resultado.PuntajeNutricional</div>
+                <div><strong>Muestras historicas:</strong> @resultado.MuestrasHistoricas</div>
+                <div><strong>Capacidad actual:</strong> @resultado.CapacidadKitsPorInventario kits completos</div>
+            </div>
+
+            <div class="ia-panel ia-panel-pad">
+                <h2 class="ia-card-title">Registrar salida</h2>
+                <p class="ia-muted mb-3">El kit final se puede cargar en el formulario de salidas con 1 kg por familia.</p>
+                <form asp-action="PrepararSalida" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="FechaSalida" value="@resultado.FechaObjetivo.ToString("yyyy-MM-dd")" />
+                    @{
+                        var salidaIndex = 0;
+                        foreach (var item in resultado.KitFinal.Where(i => i.IdAlimento.HasValue))
+                        {
+                            <input type="hidden" name="Items[@salidaIndex].IdAlimento" value="@item.IdAlimento" />
+                            <input type="hidden" name="Items[@salidaIndex].Peso" value="1" />
+                            salidaIndex++;
+                        }
+                    }
+                    <button type="submit" class="ia-btn ia-btn-primary" @(resultado.KitFinal.Any(i => i.IdAlimento.HasValue) ? "" : "disabled")>
+                        <i class="bi bi-box-arrow-right"></i> Cargar en salida
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="ia-panel mb-3">
+            <div class="ia-panel-pad">
+                <h2 class="ia-card-title">Kit final recomendado</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table ia-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Alimento sugerido</th>
+                            <th>Stock kg</th>
+                            <th>Requerido kg</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in resultado.KitFinal)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Categoria</strong>
+                                    @if (item.EsSustituto)
+                                    {
+                                        <div class="ia-muted">Sustituye a @item.SustituyeA</div>
+                                    }
+                                </td>
+                                <td>@(item.NombreAlimento ?? "Sin alimento disponible")</td>
+                                <td>@item.StockKg</td>
+                                <td>@item.RequeridoKg</td>
+                                <td>
+                                    @if (item.StockSuficiente)
+                                    {
+                                        <span class="ia-badge ia-ok">Stock suficiente</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ia-badge ia-bad">Stock insuficiente</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="ia-grid ia-grid-2 mb-3">
+            <div class="ia-panel">
+                <div class="ia-panel-pad">
+                    <h2 class="ia-card-title">Sustituciones</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ia-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Original</th>
+                                <th>Sustituto</th>
+                                <th>Similitud</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!resultado.Sustituciones.Any())
+                            {
+                                <tr><td colspan="3" class="ia-muted">No se requieren sustituciones.</td></tr>
+                            }
+                            @foreach (var item in resultado.Sustituciones)
+                            {
+                                <tr>
+                                    <td>@item.CategoriaOriginal</td>
+                                    <td>@(item.CategoriaSustituta ?? "Sin sustituto")</td>
+                                    <td>@item.Similitud</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="ia-panel">
+                <div class="ia-panel-pad">
+                    <h2 class="ia-card-title">Cobertura nutricional</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ia-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Nutriente</th>
+                                <th>Total</th>
+                                <th>Minimo</th>
+                                <th>OK</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in resultado.CoberturaNutricional)
+                            {
+                                <tr>
+                                    <td>@item.Nutriente</td>
+                                    <td>@item.Total @item.Unidad</td>
+                                    <td>@item.Minimo @item.Unidad</td>
+                                    <td>
+                                        @if (item.Cumple)
+                                        {
+                                            <span class="ia-badge ia-ok">Cumple</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ia-badge ia-bad">Bajo</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="ia-panel">
+            <div class="ia-panel-pad">
+                <h2 class="ia-card-title">Kit nutricional ideal</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table ia-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Stock kg</th>
+                            <th>Requerido kg</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in resultado.KitIdeal)
+                        {
+                            <tr>
+                                <td>@item.Categoria</td>
+                                <td>@item.StockKg</td>
+                                <td>@item.RequeridoKg</td>
+                                <td>
+                                    <span class="ia-badge @(item.StockSuficiente ? "ia-ok" : "ia-warn")">
+                                        @(item.StockSuficiente ? "Disponible" : "Requiere sustitucion")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

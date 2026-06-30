@@ -1,0 +1,117 @@
+﻿@model Banco_Alimentos.ViewModels.DetalleSalidaVM
+
+@{
+    ViewData["Title"] = $"Detalle de Salida # {Model.Id_Salida}";
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'accent-yellow': '#FFC107',
+                    'dark-gray-text': '#374151',
+                    'subtle-gray': '#F3F4F6',
+                    'success-green': '#10B981', 
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
+
+    <header class="mb-8 border-b-4 border-accent-yellow pb-2 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+            <h1 class="text-3xl font-extrabold text-dark-gray-text flex items-center">
+                <i class="fas fa-receipt mr-3 text-primary-red"></i>
+                Detalle de Salida&nbsp;<span class="text-primary-red">#@Model.Id_Salida</span>
+            </h1>
+            <p class="text-gray-500 mt-1">Información consolidada de los Kits.</p>
+        </div>
+        <div class="flex gap-2 mt-2 sm:mt-0">
+            <a asp-action="EditarSalida" asp-route-idSalida="@Model.Id_Salida"
+               class="inline-flex items-center px-4 py-2 bg-accent-yellow hover:bg-accent-yellow-dark text-dark-gray-text font-bold rounded-lg shadow transition text-sm">
+                <i class="fas fa-edit mr-2"></i> Editar
+            </a>
+            <a asp-action="ReporteSalidas"
+               class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-lg shadow-sm transition text-sm">
+                <i class="fas fa-arrow-left mr-2"></i> Volver
+            </a>
+        </div>
+    </header>
+
+    <div class="bg-subtle-gray shadow-lg rounded-xl p-6 mb-8 border-l-4 border-primary-red">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+                <p class="text-sm font-semibold text-gray-600">Fecha y Hora de Salida:</p>
+                <p class="text-lg font-mono text-dark-gray-text">
+                    <i class="far fa-clock mr-1 text-accent-yellow"></i>
+                    @Model.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                </p>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-600">Observación:</p>
+                <p class="text-base text-dark-gray-text">
+                    @(string.IsNullOrEmpty(Model.Observacion) ? "Sin observación." : Model.Observacion)
+                </p>
+            </div>
+        </div>
+
+        <hr class="my-4 border-gray-300" />
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+            <h5 class="text-xl font-bold text-primary-red flex items-center mb-2 sm:mb-0">
+                <i class="fas fa-users-viewfinder mr-2"></i> Familias
+            </h5>
+
+            <div class="space-x-4 flex items-center">
+                <span class="px-3 py-1 bg-accent-yellow text-dark-gray-text font-extrabold rounded-full text-base shadow-md">
+                    <i class="fas fa-user-tie mr-1"></i> @Model.TotalJefesFamilia Jefes de Familia
+                </span>
+
+                <span class="px-4 py-2 bg-primary-red text-white font-extrabold rounded-full text-lg shadow-md">
+                    <i class="fas fa-users mr-1"></i> @Model.TotalPersonasServidas Total de Familiares
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="text-2xl font-bold text-dark-gray-text mb-4 border-b border-gray-300 pb-2">
+        <i class="fas fa-boxes mr-2 text-accent-yellow"></i> Resumen de Alimentos Entregados
+    </h4>
+
+    <div class="overflow-x-auto rounded-lg shadow-xl border border-gray-200">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-primary-red">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">Nombre Alimento</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">Categoría O Proveedor</th>
+                    <th class="px-6 py-3 text-right text-xs font-bold text-white uppercase tracking-wider">Peso Unitario (Kg)</th>
+                    <th class="px-6 py-3 text-right text-xs font-bold text-white uppercase tracking-wider">Peso Total (Kg)</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                @foreach (var item in Model.ItemsAgregados)
+                {
+                    <tr class="hover:bg-yellow-50 transition duration-100">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-dark-gray-text">@item.NombreAlimento</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">@item.Categoria</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-mono">@item.PesoUnitarioRegistrado.ToString("N2")</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-right text-success-green">@item.PesoTotalCalculado.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="bg-accent-yellow font-extrabold text-dark-gray-text border-t-4 border-primary-red">
+                    <td colspan="3" class="px-6 py-3 text-right text-base uppercase">PESO TOTAL DE SALIDA:</td>
+                    <td class="px-6 py-3 text-right text-base">@Model.PesoTotalGeneral.ToString("N2") Kg</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

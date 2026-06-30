@@ -1,0 +1,327 @@
+@model Banco_Alimentos.ViewModels.EntregaVM
+
+@{
+    ViewData["Title"] = "Control de Entrega de Alimentos";
+    Layout = "_Layout";
+    var terminoBusqueda = !string.IsNullOrEmpty(Model.DniBusqueda) ? Model.DniBusqueda : Model.ApellidoBusqueda;
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-red': '#D32F2F',
+                    'primary-red-dark': '#B71C1C',
+                    'accent-yellow': '#FFC107',
+                    'accent-yellow-dark': '#FFB300',
+                    'page-bg': '#F8F9FA',
+                    'dark-gray-text': '#374151',
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<div class="container mx-auto p-4 md:p-6 bg-page-bg min-h-screen font-sans max-w-4xl">
+
+    <h1 class="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-primary-red pb-3 flex items-center">
+        <i class="fa-solid fa-truck-ramp-box mr-3 text-primary-red text-3xl"></i>
+        Control de Entrega de Alimentos
+    </h1>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-800 px-4 py-3 rounded-lg mb-5 flex items-center shadow-sm" role="alert">
+            <i class="fa-solid fa-check-circle mr-2 text-green-600"></i>
+            <span class="font-semibold">Éxito:</span>&nbsp;@TempData["MensajeExito"]
+        </div>
+    }
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="bg-red-100 border-l-4 border-primary-red text-red-800 px-4 py-3 rounded-lg mb-5 flex items-center shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-xmark mr-2"></i>
+            <span class="font-semibold">Error:</span>&nbsp;@TempData["MensajeError"]
+        </div>
+    }
+    @if (TempData["MensajeInfo"] != null)
+    {
+        <div class="bg-blue-50 border-l-4 border-blue-400 text-blue-800 px-4 py-3 rounded-lg mb-5 flex items-center shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-info mr-2"></i>
+            <span class="font-semibold">Información:</span>&nbsp;@TempData["MensajeInfo"]
+        </div>
+    }
+
+    @* Panel de búsqueda *@
+    <div class="bg-white shadow-md border border-gray-200 rounded-xl p-5 mb-5">
+        <h2 class="text-lg font-semibold text-gray-700 mb-3 flex items-center">
+            <i class="fa-solid fa-magnifying-glass mr-2 text-primary-red"></i> Buscar Beneficiario
+        </h2>
+        <p class="text-sm text-gray-400 mb-4 border-b border-gray-100 pb-3">
+            Ingrese el DNI (búsqueda automática) o el Apellido del beneficiario para verificar su estado.
+        </p>
+
+        <form asp-action="ControlEntrega" method="get" id="formBusquedaUnificada">
+            <div class="flex flex-col sm:flex-row gap-3 items-end">
+                <div class="flex-1">
+                    <label for="TerminoBusqueda" class="block text-sm font-medium text-gray-700 mb-1">DNI o Apellido</label>
+                    <input type="text" id="TerminoBusqueda" name="TerminoBusqueda"
+                           class="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-red focus:border-primary-red sm:text-base transition"
+                           value="@terminoBusqueda"
+                           placeholder="Ej: 12345678 o Pérez"
+                           onkeyup="autoSubmitForm(event)"
+                           autocomplete="off">
+                </div>
+                <button type="submit"
+                        class="w-full sm:w-auto px-6 py-3 bg-primary-red text-white font-bold rounded-lg shadow hover:bg-primary-red-dark transition flex items-center justify-center">
+                    <i class="fa-solid fa-search mr-2"></i> Buscar
+                </button>
+            </div>
+            <input type="hidden" id="DniBusquedaHidden" name="DniBusqueda" value="" />
+            <input type="hidden" id="ApellidoBusquedaHidden" name="ApellidoBusqueda" value="" />
+        </form>
+    </div>
+
+    @if (Model.ListaBeneficiariosConEstado != null && Model.ListaBeneficiariosConEstado.Any())
+    {
+        @* Panel de múltiples resultados con selección *@
+        <div class="bg-white shadow-xl border border-gray-200 rounded-xl overflow-hidden mb-5">
+            <div class="bg-primary-red px-5 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <i class="fa-solid fa-users mr-2 text-accent-yellow"></i>
+                        Beneficiarios Encontrados
+                    </h2>
+                    <p class="text-red-200 text-sm mt-1">@Model.MensajeValidacion</p>
+                </div>
+                <span class="bg-accent-yellow text-dark-gray-text font-extrabold text-lg rounded-full h-10 w-10 flex items-center justify-center shadow">
+                    @Model.ListaBeneficiariosConEstado.Count
+                </span>
+            </div>
+
+            <form asp-action="ConfirmarEntregasMultiples" method="post" id="formMultiple">
+                @Html.AntiForgeryToken()
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase w-12">Marcar</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Apellidos</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Nombres</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">DNI</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Familia</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Última Entrega</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            @foreach (var b in Model.ListaBeneficiariosConEstado)
+                            {
+                                <tr class="@(b.PuedeRecibir ? "hover:bg-green-50" : "bg-red-50 opacity-70") transition">
+                                    <td class="px-4 py-3 text-center">
+                                        @if (b.PuedeRecibir)
+                                        {
+                                            <input type="checkbox" name="IdsEmpadronados" value="@b.Id_Empadronado"
+                                                   class="h-5 w-5 text-primary-red border-gray-400 rounded focus:ring-primary-red cursor-pointer" />
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-ban text-red-400 text-lg" title="Ya recibió este mes"></i>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3 text-sm font-semibold text-dark-gray-text">@b.Apellido</td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">@b.Nombre</td>
+                                    <td class="px-4 py-3 text-sm font-mono text-primary-red font-semibold">@b.DNI</td>
+                                    <td class="px-4 py-3 text-sm text-center font-bold text-gray-700">@b.CantidadPersonas</td>
+                                    <td class="px-4 py-3 text-xs text-center text-gray-500">
+                                        @(b.UltimaEntrega.HasValue ? b.UltimaEntrega.Value.ToString("dd/MM/yyyy") : "Nunca")
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        @if (b.PuedeRecibir)
+                                        {
+                                            <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">
+                                                <i class="fas fa-circle-check mr-1"></i> APTO
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">
+                                                <i class="fas fa-circle-xmark mr-1"></i> YA RECIBIÓ
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <p class="text-sm text-gray-500">
+                        <i class="fas fa-info-circle mr-1 text-accent-yellow"></i>
+                        Marque a los beneficiarios que recibieron sus alimentos hoy
+                        <span class="font-semibold text-primary-red">(@DateTime.Today.ToString("dd/MM/yyyy"))</span>
+                    </p>
+                    <button type="submit"
+                            class="w-full sm:w-auto px-6 py-3 bg-primary-red text-white font-bold text-base rounded-lg shadow-lg hover:bg-primary-red-dark transition transform hover:scale-[1.01] flex items-center justify-center">
+                        <i class="fa-solid fa-file-signature mr-2"></i> Registrar Seleccionados
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+    else if (Model.Empadronado != null)
+    {
+        @* Panel de resultado único *@
+        <div class="bg-white shadow-xl @(Model.PuedeRecibir ? "border-l-4 border-green-500" : "border-l-4 border-primary-red") rounded-xl p-5 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900 flex items-center">
+                        <i class="fa-solid fa-user-tag mr-2 text-primary-red"></i>
+                        @Model.Empadronado.nombre_Empadro @Model.Empadronado.apellido_Empadro
+                    </h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        DNI: <span class="font-bold text-dark-gray-text font-mono">@Model.Empadronado.DNI_Empadro</span>
+                        &nbsp;|&nbsp; Familiares: <span class="font-bold text-dark-gray-text">@Model.Empadronado.cantiperso_Empadro</span>
+                    </p>
+                </div>
+                <div class="mt-3 sm:mt-0 text-right">
+                    <p class="text-sm text-gray-500">Última Entrega:</p>
+                    <p class="font-bold @(Model.UltimaEntrega.HasValue ? "text-primary-red" : "text-gray-400")">
+                        @(Model.UltimaEntrega.HasValue ? Model.UltimaEntrega.Value.ToString("dd/MM/yyyy") : "Nunca")
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-lg font-bold">
+                    @if (Model.PuedeRecibir)
+                    {
+                        <i class="fa-solid fa-circle-check text-green-600 text-2xl"></i>
+                        <span class="text-green-700 uppercase">APTO PARA RECIBIR</span>
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-circle-xmark text-primary-red text-2xl"></i>
+                        <span class="text-primary-red uppercase">NO APTO ESTE MES</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-lg @(Model.PuedeRecibir ? "bg-green-50" : "bg-red-50") border @(Model.PuedeRecibir ? "border-green-200" : "border-red-200")">
+                <p class="@(Model.PuedeRecibir ? "text-green-700" : "text-red-700") text-sm flex items-center">
+                    <i class="fa-solid fa-info-circle mr-2"></i> @Model.MensajeValidacion
+                </p>
+            </div>
+        </div>
+
+        @if (Model.PuedeRecibir)
+        {
+            <div class="bg-white border-t-4 border-primary-red shadow-lg rounded-xl p-5 mb-5">
+                <h3 class="text-lg font-semibold text-gray-700 mb-3 flex items-center border-b border-gray-100 pb-2">
+                    <i class="fa-solid fa-clipboard-check mr-2 text-primary-red"></i> Confirmar la Entrega
+                </h3>
+
+                <p class="mb-4 text-sm text-gray-600">
+                    Marque la casilla para registrar que recibió su Kit con fecha:
+                    <span class="font-bold text-primary-red">@DateTime.Today.ToString("dd/MM/yyyy")</span>
+                </p>
+
+                <form asp-action="ConfirmarEntregaControl" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id_Empadronado" value="@Model.Empadronado.Id_Empadronado" />
+
+                    <div class="flex items-start mb-5">
+                        <input id="Recibio" name="Recibio" type="checkbox" value="true" required
+                               class="mt-1 h-5 w-5 text-primary-red border-gray-400 rounded focus:ring-primary-red cursor-pointer">
+                        <label for="Recibio" class="ml-3 text-base font-medium text-gray-800 cursor-pointer select-none">
+                            Confirmo que <span class="text-primary-red font-semibold">@Model.Empadronado.nombre_Empadro @Model.Empadronado.apellido_Empadro</span>
+                            recibió su kit de alimentos.
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full px-8 py-3 bg-primary-red text-white font-bold text-lg rounded-lg shadow-lg hover:bg-primary-red-dark transition transform hover:scale-[1.01] flex items-center justify-center">
+                        <i class="fa-solid fa-file-signature mr-2"></i> REGISTRAR ENTREGA
+                    </button>
+                </form>
+            </div>
+        }
+    }
+    else if (!string.IsNullOrEmpty(Model.DniBusqueda) || !string.IsNullOrEmpty(Model.ApellidoBusqueda))
+    {
+        <div class="bg-red-50 border-l-4 border-primary-red shadow-sm rounded-xl p-5 mb-5">
+            <p class="text-primary-red font-bold flex items-center text-base">
+                <i class="fa-solid fa-circle-xmark mr-2 text-xl"></i>
+                Beneficiario no encontrado
+            </p>
+            <p class="text-red-700 text-sm mt-2">@Model.MensajeValidacion</p>
+        </div>
+    }
+    else
+    {
+        <div class="bg-blue-50 border-l-4 border-blue-400 shadow-sm rounded-xl p-5 mb-5">
+            <p class="text-blue-700 font-bold flex items-center text-base">
+                <i class="fa-solid fa-hand-point-up mr-2 text-xl"></i> Comience buscando
+            </p>
+            <p class="text-gray-600 text-sm mt-2">
+                Ingrese el DNI o Apellido en el buscador para iniciar la validación y registro de entrega.
+                Puede usar <span class="font-semibold">Enter</span> o el botón Buscar.
+            </p>
+        </div>
+    }
+</div>
+
+<script>
+    function prepareAndSubmitForm(form, termino, dniBusquedaHidden, apellidoBusquedaHidden) {
+        dniBusquedaHidden.value = "";
+        apellidoBusquedaHidden.value = "";
+        if (!termino) return;
+        const cleanTermino = termino.replace(/[^0-9]/g, '');
+        const esDNI = cleanTermino.length === 8 && /^\d+$/.test(cleanTermino);
+        if (esDNI) {
+            dniBusquedaHidden.value = termino;
+        } else {
+            apellidoBusquedaHidden.value = termino;
+        }
+        form.submit();
+    }
+
+    function autoSubmitForm(event) {
+        const form = document.getElementById('formBusquedaUnificada');
+        const terminoBusquedaInput = document.getElementById('TerminoBusqueda');
+        const dniBusquedaHidden = document.getElementById('DniBusquedaHidden');
+        const apellidoBusquedaHidden = document.getElementById('ApellidoBusquedaHidden');
+        const termino = terminoBusquedaInput.value.trim();
+
+        if (event && event.key === 'Enter') {
+            event.preventDefault();
+            prepareAndSubmitForm(form, termino, dniBusquedaHidden, apellidoBusquedaHidden);
+            return;
+        }
+
+        const cleanTermino = termino.replace(/[^0-9]/g, '');
+        if (cleanTermino.length === 8 && /^\d+$/.test(cleanTermino)) {
+            prepareAndSubmitForm(form, termino, dniBusquedaHidden, apellidoBusquedaHidden);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.autoSubmitForm = autoSubmitForm;
+        const form = document.getElementById('formBusquedaUnificada');
+        const terminoBusquedaInput = document.getElementById('TerminoBusqueda');
+        const dniBusquedaHidden = document.getElementById('DniBusquedaHidden');
+        const apellidoBusquedaHidden = document.getElementById('ApellidoBusquedaHidden');
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const termino = terminoBusquedaInput.value.trim();
+                prepareAndSubmitForm(form, termino, dniBusquedaHidden, apellidoBusquedaHidden);
+            });
+        }
+    });
+</script>
